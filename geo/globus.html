@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Gradnetz am Globus – kaiserlicht</title>
-<meta name="claude:search" content="Drehbarer Globus für den Geografieunterricht, auf dem das Gradnetz Schritt für Schritt entsteht: Äquator, Nullmeridian, Wende- und Polarkreise, Breiten- und Längenkreise, Datumsgrenze. Halbkugeln und Beleuchtungszonen lassen sich einfärben, ein Quiz übt das Finden von Koordinaten. Interaktiver Erdglobus, Koordinatensystem der Erde.">
+<title>Gradnetz der Erde – kaiserlicht</title>
+<meta name="claude:search" content="Interaktiver Satelliten-Globus zum Gradnetz der Erde für den Geografieunterricht: Das Gradnetz entsteht Schritt für Schritt, besondere Linien und Breiten- und Längenkreise lassen sich einblenden, die Erde nach Halbkugeln, Klimazonen, Beleuchtungszonen oder Tag und Nacht einfärben. Mit Städten, Zeitzonen, Erdachse, eigenen Punkten und einem Koordinaten-Quiz. Drehbarer Erdglobus mit Satellitenbild.">
 <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
@@ -13,76 +13,115 @@
 
 <section class="ghead"><div class="wrap">
 <a class="crumb" href="index.html">← Alle Geo-Tools</a>
-<h1>Gradnetz am Globus</h1>
-<p>Das Gradnetz entsteht Linie für Linie auf einer drehbaren Erde. Ziehen dreht den Globus, die Schritte rechts erklären jede Linie.</p>
+<h1>Gradnetz der Erde</h1>
+<p>Ein drehbarer Globus aus echten Satellitenbildern. Linien einblenden, die Erde einfärben, Punkte setzen und Koordinaten üben – am Beamer, Tablet oder Handy.</p>
 </div></section>
 
 <style>
-.lay{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:24px;align-items:start}
-@media(max-width:900px){.lay{grid-template-columns:minmax(0,1fr)}}
-.gwrap{background:radial-gradient(circle at 50% 45%,#16334a,#0b1620 70%);border-radius:20px;padding:12px;position:relative}
-#globe{display:block;width:100%;height:auto;touch-action:none;cursor:grab;user-select:none}
-#globe.drag{cursor:grabbing}
-.gbar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:8px 0 4px}
-.gbar button{background:rgba(255,255,255,.12);color:#fff;border:2px solid rgba(255,255,255,.3)}
-.gbar button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#151816}
-.side{display:grid;gap:16px}
-.card{background:var(--field);border-radius:16px;padding:20px}
+.lay{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:940px){.lay{grid-template-columns:minmax(0,1fr)}}
+@media(min-width:941px){.stage{position:sticky;top:72px}}
+.gwrap{background:radial-gradient(circle at 50% 45%,#13263a,#05090f 72%);border-radius:20px;overflow:hidden;position:relative}
+.gwrap:fullscreen{border-radius:0;display:flex;flex-direction:column;justify-content:center}
+.gwrap:fullscreen canvas{max-height:calc(100vh - 110px);width:auto;margin:0 auto}
+.tb{display:flex;gap:8px;flex-wrap:wrap;padding:12px}
+.tb button{background:rgba(255,255,255,.1);color:#fff;border:2px solid rgba(255,255,255,.25);min-height:40px;padding:0 14px;font-size:15px}
+.tb button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#151816}
+#cv{display:block;width:100%;aspect-ratio:1;touch-action:none;cursor:grab}
+#cv.drag{cursor:grabbing}
+.ptr{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px 14px 12px;color:#c9d6de;font-size:14px}
+.ptr b{color:#fff;font-family:Archivo}
+#load{position:absolute;inset:0;display:grid;place-items:center;color:#c9d6de;font-weight:600;pointer-events:none}
+.side{display:grid;gap:12px}
+details{background:var(--field);border:2px solid var(--line);border-radius:16px;padding:0 18px}
+details[open]{padding-bottom:16px}
+summary{cursor:pointer;font-family:Archivo;font-weight:800;font-size:19px;min-height:52px;display:flex;align-items:center;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";margin-left:auto;color:var(--acc);font-size:24px}
+details[open] summary::after{content:"–"}
+.chk{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:2px 12px}
+.chk label{display:flex;align-items:center;gap:10px;min-height:40px;margin:0;color:var(--ink);font-weight:400;font-size:15.5px;cursor:pointer}
+.chk input{width:20px;height:20px;min-height:0;accent-color:var(--acc);flex:none}
+.sw{display:inline-block;width:20px;height:4px;border-radius:2px;flex:none}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{min-height:38px;padding:0 14px;font-size:15px}
+.seg button:not([aria-pressed=true]){background:transparent;color:var(--ink);border:2px solid var(--line)}
+.sub{font-size:14px;font-weight:600;color:var(--soft);margin:14px 0 6px}
 .stepno{font-size:14px;color:var(--soft);font-weight:600}
-.card h2{font-size:clamp(24px,3vw,30px);margin:6px 0 8px}
-.card p{margin:0 0 10px}
-.dots{display:flex;gap:6px;margin:12px 0}
-.dots button{min-height:24px;width:24px;padding:0;border-radius:50%;background:var(--line)}
+#stepH{font-size:22px;margin:4px 0 6px}
+#stepT{margin:0 0 10px}
+.dots{display:flex;gap:6px;margin:10px 0 12px;flex-wrap:wrap}
+.dots button{min-height:22px;width:22px;padding:0;border-radius:50%;background:var(--line)}
 .dots button[aria-current=true]{background:var(--acc)}
-.chk{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:4px 12px}
-.chk label{display:flex;align-items:center;gap:8px;min-height:36px;margin:0;color:var(--ink);font-weight:400;font-size:15px;cursor:pointer}
-.chk input{width:20px;height:20px;min-height:0;accent-color:var(--acc)}
-.sw{display:inline-block;width:18px;height:4px;border-radius:2px}
-.coord{font-family:Archivo;font-weight:800;font-size:clamp(26px,3.6vw,34px);margin:4px 0 10px}
-.fb{min-height:2.8em;margin:10px 0}
-.score{font-size:14px;color:var(--soft)}
-details.card summary{cursor:pointer;font-weight:600;min-height:28px}
+.legend{display:grid;gap:4px;margin-top:10px;font-size:14px}
+.legend span{display:flex;align-items:center;gap:8px}
+.legend i{width:16px;height:12px;border-radius:3px;flex:none}
+.coord{font-family:Archivo;font-weight:800;font-size:clamp(26px,3.4vw,32px);margin:4px 0 8px}
+.fb{min-height:2.6em;margin:8px 0}
+input[type=range]{padding:0;border:0;min-height:36px;accent-color:var(--acc)}
+.hint{font-size:13px;color:var(--soft);margin:12px 0 0}
 </style>
 <main class="tool"><div class="wrap lay">
-<div>
-<div class="gwrap">
-<svg id="globe" viewBox="0 0 600 600" role="img" aria-label="Drehbarer Globus mit Gradnetz"></svg>
-<div class="gbar">
-<button type="button" id="spin" aria-pressed="false">Drehen</button>
-<button type="button" id="goEu">Europa</button>
-<button type="button" id="goAf">Afrika</button>
-<button type="button" id="goAm">Amerika</button>
-<button type="button" id="goAs">Asien</button>
-<button type="button" id="goNP">Nordpol</button>
+<div class="stage">
+<div class="gwrap" id="gw">
+<div class="tb" role="toolbar" aria-label="Globus">
+<button type="button" id="bSpin" aria-pressed="false">▶ Drehen</button>
+<button type="button" id="bClear">✕ Punkte</button>
+<button type="button" id="bReset">⟲ Ansicht</button>
+<button type="button" id="bFull">⛶ Vollbild</button>
 </div>
+<canvas id="cv" width="800" height="800" tabindex="0" role="img" aria-label="Globus mit Satellitenbild und Gradnetz"></canvas>
+<div id="load">Satellitenbild wird geladen …</div>
+<div class="ptr"><span>Zeiger: <b id="ptr">–</b></span><span>Ziehen dreht · Mausrad oder zwei Finger zoomen · Tippen setzt einen Punkt, erneut tippen entfernt ihn</span></div>
 </div>
-<p class="note">Ziehen dreht den Globus, Pfeiltasten auch (Globus vorher anklicken). Landflächen: Natural Earth.</p>
 </div>
 
 <div class="side">
-<section class="card" aria-live="polite">
+<details open id="dSteps"><summary>Schritt für Schritt</summary>
 <div class="stepno" id="stepno"></div>
-<h2 id="stepH"></h2>
+<h3 id="stepH"></h3>
 <p id="stepT"></p>
 <div class="dots" id="dots" role="group" aria-label="Schritte"></div>
 <div class="row"><button type="button" class="ghost" id="prev">Zurück</button><button type="button" id="next">Weiter</button></div>
-</section>
+</details>
 
-<section class="card">
-<h3 style="margin-bottom:10px">Linien und Flächen</h3>
-<div class="chk" id="chk"></div>
-<label for="zone" style="margin-top:12px">Einfärben</label>
-<select id="zone"><option value="">Nichts</option><option value="ns">Nord- und Südhalbkugel</option><option value="ow">West- und Osthalbkugel</option><option value="bz">Beleuchtungszonen</option></select>
-<p class="note" id="zoneNote"></p>
-</section>
+<details open><summary>Linien</summary>
+<div class="sub" style="margin-top:0">Besondere Linien</div>
+<div class="chk" id="chkS"></div>
+<div class="sub">Gradnetz</div>
+<div class="chk" id="chkG"></div>
+<div class="sub">Abstand der Linien</div>
+<div class="seg" id="gap" role="group" aria-label="Abstand"><button type="button" data-v="10">10°</button><button type="button" data-v="15" aria-pressed="true">15°</button><button type="button" data-v="30">30°</button></div>
+<div class="sub">Eigene Linie wählen</div>
+<div class="row"><input id="own" placeholder="z. B. 53° N 8° O" style="flex:1 1 160px;width:auto" aria-label="Koordinaten für eigene Linie"><button type="button" id="ownGo">Zeigen</button><button type="button" class="ghost" id="ownOff">Weg</button></div>
+<p class="note" id="ownMsg" style="margin:6px 0 0"></p>
+</details>
 
-<section class="card">
-<h3>Quiz: Finde den Ort</h3>
-<div class="row" style="margin:10px 0" role="group" aria-label="Quizart"><button type="button" class="ghost" id="qC" aria-pressed="true">Koordinaten</button><button type="button" class="ghost" id="qS" aria-pressed="false">Städte</button></div>
-<div id="qBox"></div>
+<details open><summary>Erde einfärben</summary>
+<div class="seg" id="zone" role="group" aria-label="Einfärben"><button type="button" data-v="" aria-pressed="true">Aus</button><button type="button" data-v="ns">Nord / Süd</button><button type="button" data-v="ow">West / Ost</button><button type="button" data-v="kz">Klimazonen</button><button type="button" data-v="bz">Beleuchtungszonen</button><button type="button" data-v="tn">Tag / Nacht</button></div>
+<div id="zLeg" class="legend"></div>
+<div id="tnBox" hidden>
+<div class="sub">Datum</div>
+<div class="seg" id="dates" role="group" aria-label="Datum"><button type="button" data-d="0" aria-pressed="true">21. März</button><button type="button" data-d="23.44">21. Juni</button><button type="button" data-d="0.01">23. Sept.</button><button type="button" data-d="-23.44">21. Dez.</button></div>
+<div class="sub">Uhrzeit: <b id="tLab">12:00</b> MEZ</div>
+<input type="range" id="time" min="0" max="24" step="0.25" value="12" aria-label="Uhrzeit in MEZ">
+<div class="row" style="margin-top:6px"><button type="button" id="dayRun">▶ Tag ablaufen lassen</button></div>
+<p class="hint">Der gelbe Punkt zeigt, wo die Sonne gerade senkrecht steht. Zeiten in Winterzeit (MEZ).</p>
+</div>
+</details>
+
+<details><summary>Mehr zeigen</summary>
+<div class="chk" id="chkM"></div>
+</details>
+
+<details open><summary>Quiz: Finde den Ort</summary>
+<div class="seg" id="qMode" role="group" aria-label="Quizart" style="margin-bottom:10px"><button type="button" data-v="c" aria-pressed="true">Koordinaten</button><button type="button" data-v="s">Städte</button></div>
+<div id="qBox"><p style="margin:0">Starte das Quiz: Du bekommst Breite und Länge und tippst die Stelle auf dem Globus an.</p></div>
 <div class="fb" id="qFb"></div>
-<div class="row"><button type="button" class="ghost" id="qNew">Neue Aufgabe</button><span class="score" id="qScore"></span></div>
-</section>
+<div class="row"><button type="button" id="qGo">Quiz starten</button><span class="note" id="qScore"></span></div>
+</details>
+
+<p class="hint">Satellitenbilder: NASA Blue Marble und NASA Earth at Night. Vereinfachungen: Tag und Nacht ohne Dämmerung und Zeitgleichung; Zeitzonen idealisiert ohne Landesgrenzen; Datumsgrenze als 180. Längengrad; Klimazonen als vereinfachte Bänder entlang von Breitenkreisen. Wende- und Polarkreise liegen bei 23,44° und 66,56° (im Schulbuch oft gerundet 23,5° und 66,5°).</p>
 </div>
 </div></main>
 
@@ -90,105 +129,189 @@ details.card summary{cursor:pointer;font-weight:600;min-height:28px}
 
 <script src="lib/d3-array.min.js"></script>
 <script src="lib/d3-geo.min.js"></script>
-<script src="land-geo.js"></script>
 <script>
 {
-const $=id=>document.getElementById(id),svg=$('globe'),R=270,C=300;
-const proj=d3.geoOrthographic().scale(R).translate([C,C]).clipAngle(90).precision(.3).rotate([-12,-30,0]);
-const path=d3.geoPath(proj);
+const $=id=>document.getElementById(id),cv=$('cv'),ctx=cv.getContext('2d');
+const D=Math.PI/180,WK=23.44,PK=66.56,R0=330;
+let zoom=1,rot=[-12,-28];
+const proj=d3.geoOrthographic().clipAngle(90).precision(.4);
+const path=d3.geoPath(proj,ctx);
+// ---------- Daten ----------
 const par=lat=>({type:'LineString',coordinates:d3.range(-180,180.01,2).map(l=>[l,lat])});
 const mer=lon=>({type:'LineString',coordinates:d3.range(-90,90.01,2).map(b=>[lon,b])});
-const band=(a,b)=>{let ring=[...d3.range(-180,180.01,3).map(l=>[l,a]),...d3.range(180,-180.01,-3).map(l=>[l,b])];let p={type:'Polygon',coordinates:[ring]};if(d3.geoArea(p)>2*Math.PI)p.coordinates=[ring.reverse()];return p};
+const band=(a,b)=>{let r=[...d3.range(-180,180.01,3).map(l=>[l,a]),...d3.range(180,-180.01,-3).map(l=>[l,b])];let p={type:'Polygon',coordinates:[r]};if(d3.geoArea(p)>2*Math.PI)p.coordinates=[r.reverse()];return p};
+const lonBand=(a,b)=>{let r=[...d3.range(-89.9,89.91,3).map(t=>[a,t]),...d3.range(89.9,-89.91,-3).map(t=>[b,t])];let p={type:'Polygon',coordinates:[r]};if(d3.geoArea(p)>2*Math.PI)p.coordinates=[r.reverse()];return p};
 const cap=(lon,lat)=>d3.geoCircle().center([lon,lat]).radius(90)();
-const WK=23.44,PK=66.56;
-// Liniengruppen
-const G=[
- {id:'aeq',name:'Äquator',col:'#ff6b4a',w:2.6,geo:[par(0)],lab:[[0,'0°',true]]},
- {id:'nm',name:'Nullmeridian',col:'#ff6b4a',w:2.6,geo:[mer(0)],lab:[[0,'0°',false]]},
- {id:'wk',name:'Wendekreise',col:'#ffd36b',w:2,dash:'8 5',geo:[par(WK),par(-WK)],lab:[[WK,'23,4° N',true],[-WK,'23,4° S',true]]},
- {id:'pk',name:'Polarkreise',col:'#8fd6ff',w:2,dash:'8 5',geo:[par(PK),par(-PK)],lab:[[PK,'66,6° N',true],[-PK,'66,6° S',true]]},
- {id:'bk',name:'Breitenkreise (10°)',col:'#ffffff',w:.9,op:.55,geo:d3.range(-80,81,10).filter(x=>x).map(par),lab:[30,60,-30,-60].map(x=>[x,Math.abs(x)+'° '+(x>0?'N':'S'),true])},
- {id:'lk',name:'Längenhalbkreise (15°)',col:'#ffffff',w:.9,op:.55,geo:d3.range(-165,180,15).filter(x=>x&&x!==180).map(mer),lab:[30,60,90,-30,-60,-90].map(x=>[x,Math.abs(x)+'° '+(x>0?'O':'W'),false])},
- {id:'dg',name:'Datumsgrenze (180°)',col:'#c99bff',w:2,dash:'3 4',geo:[mer(180)],lab:[[180,'180°',false]]}
+const SPEC=[
+ {id:'aeq',n:'Äquator',c:'#ff6b4a',w:3,g:[par(0)],lab:[[0,'Äquator 0°','lat']]},
+ {id:'nm',n:'Nullmeridian',c:'#ff6b4a',w:3,g:[mer(0)],lab:[[0,'0°','lon']]},
+ {id:'wk',n:'Wendekreise',c:'#ffd84d',w:2.4,d:[10,6],g:[par(WK),par(-WK)],lab:[[WK,'Wendekreis 23,4° N','lat'],[-WK,'Wendekreis 23,4° S','lat']]},
+ {id:'pk',n:'Polarkreise',c:'#7fd3ff',w:2.4,d:[10,6],g:[par(PK),par(-PK)],lab:[[PK,'Polarkreis 66,6° N','lat'],[-PK,'Polarkreis 66,6° S','lat']]},
+ {id:'dg',n:'Datumsgrenze (180°)',c:'#d4a6ff',w:2.4,d:[4,5],g:[mer(180)],lab:[[180,'180°','lon']]}
 ];
-const on={};G.forEach(g=>on[g.id]=false);
+const CITIES=[['Jena',11.6,50.9],['Berlin',13.4,52.5],['London',-0.1,51.5],['Kairo',31.2,30],['New York',-74,40.7],['Rio de Janeiro',-43.2,-22.9],['Tokio',139.7,35.7],['Sydney',151.2,-33.9],['Kapstadt',18.4,-33.9],['Moskau',37.6,55.8],['Mumbai',72.9,19.1],['Mexiko-Stadt',-99.1,19.4],['Nairobi',36.8,-1.3],['Peking',116.4,39.9],['Reykjavík',-21.9,64.1],['Buenos Aires',-58.4,-34.6],['Los Angeles',-118.2,34.1],['Singapur',103.8,1.4],['Anchorage',-149.9,61.2],['Quito',-78.5,-0.2]];
+const st={aeq:false,nm:false,wk:false,pk:false,dg:false,bk:false,lk:false,lab:true,pol:false,city:false,tz:false};
+let gap=15,zone='',dec=0,mez=12,own=null,pts=[],quiz=null,qMode='c',qOk=0,qN=0;
+const ZONES={
+ ns:{f:[[cap(0,90),'#ff6b4a'],[cap(0,-90),'#3d8fd6']],l:[['#ff6b4a','Nordhalbkugel'],['#3d8fd6','Südhalbkugel']]},
+ ow:{f:[[cap(90,0),'#ff6b4a'],[cap(-90,0),'#3d8fd6']],l:[['#ff6b4a','Osthalbkugel'],['#3d8fd6','Westhalbkugel']]},
+ kz:{f:[[band(-WK,WK),'#e8402c'],[band(WK,40),'#f5a623'],[band(-40,-WK),'#f5a623'],[band(40,PK),'#3fae4f'],[band(-PK,-40),'#3fae4f'],[band(PK,90),'#5fb4ff'],[band(-90,-PK),'#5fb4ff']],l:[['#e8402c','Tropen (bis zu den Wendekreisen)'],['#f5a623','Subtropen (bis etwa 40°)'],['#3fae4f','Gemäßigte Zone (bis zu den Polarkreisen)'],['#5fb4ff','Kalte Zone (Polarzone)']],n:'Vereinfachtes Modell: Die echten Klimazonen folgen nicht genau den Breitenkreisen.'},
+ bz:{f:[[band(-WK,WK),'#ffcc33'],[band(WK,PK),'#3fae4f'],[band(-PK,-WK),'#3fae4f'],[band(PK,90),'#7fc8ff'],[band(-90,-PK),'#7fc8ff']],l:[['#ffcc33','Tropen: Sonne steht mindestens einmal im Jahr senkrecht'],['#3fae4f','Gemäßigte Zonen: nie senkrecht, kein Polartag'],['#7fc8ff','Polarzonen: Polartag und Polarnacht']]},
+ tn:{f:[],l:[]}
+};
 const STEPS=[
- ['Die Erde als Kugel','Ohne Linien ist es schwer, einen Ort genau zu beschreiben. Das Gradnetz gibt jedem Punkt eine Adresse – so wie Straße und Hausnummer.',[]],
- ['Der Äquator','Der Äquator ist der längste Breitenkreis (rund 40 000 km). Er teilt die Erde in Nord- und Südhalbkugel und hat die Breite 0°.',['aeq']],
- ['Der Nullmeridian','Der Nullmeridian verläuft von Pol zu Pol durch Greenwich bei London. Er hat die Länge 0° und teilt die Erde in West- und Osthalbkugel.',['aeq','nm']],
- ['Die Wendekreise','Bei 23,4° N und 23,4° S liegen die Wendekreise. Bis hierhin steht die Sonne einmal im Jahr mittags senkrecht – am Wendekreis des Krebses im Juni, am Wendekreis des Steinbocks im Dezember.',['aeq','nm','wk']],
- ['Die Polarkreise','Bei 66,6° N und S liegen die Polarkreise. Jenseits davon gibt es Polartag (die Sonne geht nicht unter) und Polarnacht (sie geht nicht auf).',['aeq','nm','wk','pk']],
- ['Breitenkreise','Breitenkreise liegen parallel zum Äquator. Man zählt von 0° bis 90° nach Norden (N) oder Süden (S). Zu den Polen hin werden sie immer kürzer.',['aeq','nm','wk','pk','bk']],
- ['Längenhalbkreise','Längenhalbkreise (Meridiane) laufen von Pol zu Pol und sind alle gleich lang. Man zählt von 0° bis 180° nach Osten (O) oder Westen (W). 15° Länge entsprechen einer Stunde Zeitunterschied.',['aeq','nm','wk','pk','bk','lk']],
- ['Die Datumsgrenze','Gegenüber vom Nullmeridian liegt der 180. Längengrad. An ihm orientiert sich die Datumsgrenze: Wer sie nach Westen überquert, springt einen Tag vor. (Die echte Grenze weicht an Inseln davon ab.)',['aeq','nm','wk','pk','bk','lk','dg']],
- ['Das fertige Gradnetz','Jeder Ort hat nun eine Adresse: erst die Breite, dann die Länge. Jena liegt bei etwa 51° N / 12° O – der orange Punkt.',['aeq','nm','wk','pk','bk','lk','dg']]
+ ['Die Erde aus dem All','So sieht die Erde auf Satellitenbildern aus. Um einen Ort genau zu beschreiben, braucht man ein Netz aus gedachten Linien – das Gradnetz.',{}],
+ ['Der Äquator','Der Äquator ist der längste Breitenkreis (rund 40 000 km). Er teilt die Erde in Nord- und Südhalbkugel und hat die Breite 0°.',{aeq:1},[0,-10]],
+ ['Der Nullmeridian','Der Nullmeridian verläuft von Pol zu Pol durch Greenwich bei London. Er hat die Länge 0° und teilt die Erde in West- und Osthalbkugel.',{aeq:1,nm:1},[0,-30]],
+ ['Die Wendekreise','Bei 23,4° N und 23,4° S liegen die Wendekreise. Bis hierhin steht die Sonne einmal im Jahr mittags senkrecht: am nördlichen Wendekreis im Juni, am südlichen im Dezember.',{aeq:1,nm:1,wk:1},[15,0]],
+ ['Die Polarkreise','Bei 66,6° N und S liegen die Polarkreise. Jenseits davon gibt es Polartag (die Sonne geht nicht unter) und Polarnacht (sie geht nicht auf).',{aeq:1,nm:1,wk:1,pk:1},[20,-45]],
+ ['Breitenkreise','Breitenkreise liegen parallel zum Äquator. Man zählt von 0° bis 90° nach Norden (N) oder Süden (S). Zu den Polen hin werden sie immer kürzer.',{aeq:1,nm:1,wk:1,pk:1,bk:1},[10,-30]],
+ ['Längenhalbkreise','Längenhalbkreise (Meridiane) laufen von Pol zu Pol und sind alle gleich lang. Man zählt von 0° bis 180° nach Osten (O) oder Westen (W).',{aeq:1,nm:1,wk:1,pk:1,bk:1,lk:1},[10,-30]],
+ ['Die Datumsgrenze','Gegenüber vom Nullmeridian liegt der 180. Längengrad. An ihm orientiert sich die Datumsgrenze: Wer sie nach Westen überquert, springt einen Tag weiter.',{aeq:1,nm:1,bk:1,lk:1,dg:1},[180,-25]],
+ ['Das fertige Gradnetz','Jeder Ort hat jetzt eine Adresse: erst die Breite, dann die Länge. Jena liegt bei etwa 51° N / 12° O. Tippe selbst Orte an und lies ihre Koordinaten ab.',{aeq:1,nm:1,wk:1,pk:1,bk:1,lk:1,dg:1},[12,-40]]
 ];
-let step=0;
-const ZN={ns:'Nordhalbkugel orange, Südhalbkugel blau – getrennt durch den Äquator.',ow:'Osthalbkugel orange, Westhalbkugel blau – getrennt durch Nullmeridian und 180. Längengrad.',bz:'Tropen (gelb) zwischen den Wendekreisen, gemäßigte Zonen (grün) bis zu den Polarkreisen, Polarzonen (blau) – eingeteilt nach dem Einfallswinkel der Sonne.'};
-const ZF={ns:[[cap(0,90),'#ff6b4a'],[cap(0,-90),'#3d8fd6']],ow:[[cap(90,0),'#ff6b4a'],[cap(-90,0),'#3d8fd6']],bz:[[band(-WK,WK),'#ffcc33'],[band(WK,PK),'#4caf6a'],[band(-PK,-WK),'#4caf6a'],[band(PK,90),'#7fc8ff'],[band(-90,-PK),'#7fc8ff']]};
-const CITIES=[['Jena',12.4,50.9],['Kairo',31.2,30],['New York',-74,40.7],['Rio de Janeiro',-43.2,-22.9],['Tokio',139.7,35.7],['Sydney',151.2,-33.9],['Kapstadt',18.4,-33.9],['Moskau',37.6,55.8],['Mumbai',72.9,19.1],['Mexiko-Stadt',-99.1,19.4],['Nairobi',36.8,-1.3],['Peking',116.4,39.9],['Reykjavík',-21.9,64.1],['Buenos Aires',-58.4,-34.6],['Los Angeles',-118.2,34.1],['Singapur',103.8,1.4]];
-let quiz={mode:'c',t:null,done:false,ok:0,n:0},mark=null,showCities=false;
-const fLat=v=>Math.abs(Math.round(v))+'° '+(v>=.5?'N':v<=-.5?'S':''),fLon=v=>Math.abs(Math.round(v))+'° '+(v>=.5?'O':v<=-.5?'W':'');
-const fmt=(lon,lat)=>(fLat(lat)+' / '+fLon(lon)).replace(/ \//,' /').replace(/°  /g,'° ');
-const vis=p=>{const r=proj.rotate();return d3.geoDistance(p,[-r[0],-r[1]])<Math.PI/2-.05};
-const draw=()=>{
- const z=$('zone').value;let g='<defs><radialGradient id="sh" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></radialGradient></defs>';
- g+='<circle cx="'+C+'" cy="'+C+'" r="'+R+'" fill="#2a6f8f"/>';
- g+='<path d="'+(path(LANDGEO)||'')+'" fill="#8fb98a" stroke="#5f8a5c" stroke-width=".6"/>';
- if(z)ZF[z].forEach(([f,c])=>{const d=path(f);if(d)g+='<path d="'+d+'" fill="'+c+'" opacity=".38"/>'});
- G.forEach(L=>{if(!on[L.id])return;L.geo.forEach(o=>{const d=path(o);if(d)g+='<path d="'+d+'" fill="none" stroke="'+L.col+'" stroke-width="'+L.w+'" stroke-opacity="'+(L.op||1)+'"'+(L.dash?' stroke-dasharray="'+L.dash+'"':'')+' stroke-linecap="round"/>'})});
- // Beschriftungen: Breiten am mittleren sichtbaren Meridian, Längen am Äquator
- const r=proj.rotate(),cl=-r[0],cb=Math.max(-60,Math.min(60,-r[1]));
- G.forEach(L=>{if(!on[L.id])return;L.lab.forEach(([v,t,isLat])=>{const p=isLat?[cl+18,v]:[v,cb>40||cb<-40?cb*.5:Math.max(-15,Math.min(15,cb))+4];if(!vis(p))return;const [x,y]=proj(p);g+='<text x="'+x+'" y="'+y+'" font-size="15" font-weight="600" font-family="Inter" fill="'+L.col+'" stroke="#0b1620" stroke-width="3" paint-order="stroke" text-anchor="middle" dominant-baseline="middle">'+t+'</text>'})});
- if(step===STEPS.length-1){const p=[12.4,50.9];if(vis(p)){const [x,y]=proj(p);g+='<circle cx="'+x+'" cy="'+y+'" r="7" fill="#ff6b4a" stroke="#fff" stroke-width="2"/><text x="'+(x+12)+'" y="'+(y-10)+'" font-size="16" font-weight="600" fill="#fff" stroke="#0b1620" stroke-width="3" paint-order="stroke">Jena</text>'}}
- if(quiz.done&&quiz.t){const p=quiz.t.p;if(vis(p)){const [x,y]=proj(p);g+='<circle cx="'+x+'" cy="'+y+'" r="8" fill="#ffd36b" stroke="#0b1620" stroke-width="2"/>'}}
- if(mark&&vis(mark)){const [x,y]=proj(mark);g+='<circle cx="'+x+'" cy="'+y+'" r="7" fill="#fff" stroke="#0b1620" stroke-width="2"/>';if(quiz.done&&quiz.t&&vis(quiz.t.p)){const l=path({type:'LineString',coordinates:[mark,quiz.t.p]});if(l)g+='<path d="'+l+'" fill="none" stroke="#fff" stroke-width="1.5" stroke-dasharray="4 4"/>'}}
- g+='<circle cx="'+C+'" cy="'+C+'" r="'+R+'" fill="url(#sh)" pointer-events="none"/><circle cx="'+C+'" cy="'+C+'" r="'+R+'" fill="none" stroke="#9fd0e8" stroke-opacity=".5" stroke-width="1.5"/>';
- svg.innerHTML=g};
+// ---------- Satellitenbilder ----------
+let TW=0,TH=0,DAY=null,NIGHT=null;
+const loadTex=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.width=i.width;c.height=i.height;const x=c.getContext('2d');x.drawImage(i,0,0);ok({w:i.width,h:i.height,d:x.getImageData(0,0,i.width,i.height).data})};i.onerror=no;i.src=src});
+// ---------- Zeichnen ----------
+const off=document.createElement('canvas'),octx=off.getContext('2d');
+let W=800,K=1,queued=false,fast=false;
+const size=()=>{const css=cv.clientWidth||600,dpr=Math.min(devicePixelRatio||1,2);W=Math.round(Math.min(css*dpr,1100));cv.width=cv.height=W;K=W/800;draw()};
+const sun=()=>[-(mez-1-12)*15,dec];
+const vis=p=>d3.geoDistance(p,[-rot[0],-rot[1]])<Math.PI/2-.04;
+const paintGlobe=q=>{const ow=Math.max(1,Math.round(W*q));off.width=off.height=ow;const img=octx.createImageData(ow,ow),o=img.data;
+ const k=ow/800,cx=400*k,r=R0*zoom*k,l0=-rot[0]*D,p0=-rot[1]*D,sp=Math.sin(p0),cp=Math.cos(p0);
+ const tn=zone==='tn'&&NIGHT,[sl,sd]=sun(),ss=Math.sin(sd*D),cs=Math.cos(sd*D),slr=sl*D;
+ const y0=Math.max(0,Math.floor(cx-r)),y1=Math.min(ow,Math.ceil(cx+r));
+ for(let y=y0;y<y1;y++){const v=(cx-y-.5)/r,v2=v*v;if(v2>=1)continue;const hw=Math.sqrt(1-v2)*r,x0=Math.max(0,Math.floor(cx-hw)),x1=Math.min(ow,Math.ceil(cx+hw));
+  for(let x=x0;x<x1;x++){const u=(x+.5-cx)/r,d=u*u+v2;if(d>=1)continue;const z=Math.sqrt(1-d);
+   const sla=v*cp+z*sp,lat=Math.asin(sla),lon=l0+Math.atan2(u,z*cp-v*sp);
+   let tx=((lon/(2*Math.PI)+.5)%1+1)%1*TW|0,ty=(.5-lat/Math.PI)*TH|0;if(ty>=TH)ty=TH-1;
+   const ti=(ty*TW+tx)*4,sh=.62+.38*z;let R=DAY[ti],G=DAY[ti+1],B=DAY[ti+2];
+   if(tn){const e=sla*ss+Math.cos(lat)*cs*Math.cos(lon-slr);let t=(e+.06)/.14;t=t<0?0:t>1?1:t;t=t*t*(3-2*t);
+    const nR=NIGHT[ti]*1.15+6,nG=NIGHT[ti+1]*1.1+10,nB=NIGHT[ti+2]+28;R=R*t+nR*(1-t);G=G*t+nG*(1-t);B=B*t+nB*(1-t)}
+   const oi=(y*ow+x)*4;o[oi]=R*sh;o[oi+1]=G*sh;o[oi+2]=B*sh;o[oi+3]=255}}
+ octx.putImageData(img,0,0)};
+const label=(p,t,c,size=15,dx=0,dy=0,al='center')=>{if(!vis(p))return;const [x,y]=proj(p);ctx.font='600 '+size*K+'px Inter, system-ui, sans-serif';ctx.textAlign=al;ctx.textBaseline='middle';ctx.lineWidth=3.5*K;ctx.strokeStyle='rgba(5,9,15,.85)';ctx.strokeText(t,x+dx*K,y+dy*K);ctx.fillStyle=c;ctx.fillText(t,x+dx*K,y+dy*K)};
+const line=(g,c,w,dash,a=1)=>{ctx.beginPath();path(g);ctx.strokeStyle=c;ctx.globalAlpha=a;ctx.lineWidth=w*K;ctx.setLineDash(dash?dash.map(x=>x*K):[]);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1};
+const dot=(p,c,r=7)=>{if(!vis(p))return;const [x,y]=proj(p);ctx.beginPath();ctx.arc(x,y,r*K,0,7);ctx.fillStyle=c;ctx.fill();ctx.lineWidth=2.2*K;ctx.strokeStyle='#05090f';ctx.stroke()};
+const fLat=v=>{v=Math.round(v);return Math.abs(v)+'°'+(v>0?' N':v<0?' S':'')},fLon=v=>{v=Math.round(v);if(Math.abs(v)===180)return '180°';return Math.abs(v)+'°'+(v>0?' O':v<0?' W':'')};
+const fmt=p=>fLat(p[1])+' / '+fLon(p[0]);
+const draw=()=>{if(!DAY){return}
+ const r=R0*zoom*K,cx=400*K;proj.scale(r).translate([cx,cx]).rotate([rot[0],rot[1],0]);
+ ctx.clearRect(0,0,W,W);
+ // Atmosphäre
+ const gl=ctx.createRadialGradient(cx,cx,r*.96,cx,cx,r*1.08);gl.addColorStop(0,'rgba(120,180,255,.45)');gl.addColorStop(1,'rgba(120,180,255,0)');ctx.fillStyle=gl;ctx.beginPath();ctx.arc(cx,cx,r*1.08,0,7);ctx.fill();
+ paintGlobe(fast?.5:1);ctx.imageSmoothingEnabled=true;ctx.drawImage(off,0,0,W,W);
+ // Flächen
+ if(zone&&zone!=='tn')ZONES[zone].f.forEach(([f,c])=>{ctx.beginPath();path(f);ctx.fillStyle=c;ctx.globalAlpha=.36;ctx.fill();ctx.globalAlpha=1});
+ if(st.tz)for(let z=-12;z<12;z++){if(z%2===0){ctx.beginPath();path(lonBand(z*15-7.5,z*15+7.5));ctx.fillStyle='#fff';ctx.globalAlpha=.12;ctx.fill();ctx.globalAlpha=1}}
+ // Gradnetz
+ const cl=-rot[0],cb=-rot[1];
+ if(st.bk)for(let la=-90+gap;la<90;la+=gap)if(la)line(par(la),'#fff',1.1,null,.6);
+ if(st.lk)for(let lo=-180;lo<180;lo+=gap)if(lo&&lo!==-180)line(mer(lo),'#fff',1.1,null,.6);
+ SPEC.forEach(s=>{if(st[s.id])s.g.forEach(g=>line(g,s.c,s.w,s.d))});
+ if(own){line(par(own[1]),'#3cf0b0',2.6);line(mer(own[0]),'#3cf0b0',2.6);}
+ // Erdachse
+ if(st.pol){const n=proj([0,90]),q=proj([0,-90]),mx=(n[0]+q[0])/2,my=(n[1]+q[1])/2,f=1.22;
+  ctx.beginPath();ctx.moveTo(mx+(n[0]-mx)*f,my+(n[1]-my)*f);ctx.lineTo(mx+(q[0]-mx)*f,my+(q[1]-my)*f);ctx.strokeStyle='#fff';ctx.lineWidth=2*K;ctx.globalAlpha=.8;ctx.setLineDash([6*K,5*K]);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;
+  [[0,90,'Nordpol'],[0,-90,'Südpol']].forEach(p=>{dot([p[0],p[1]],'#fff',6);if(st.lab)label([p[0],p[1]],p[2],'#fff',15,0,p[1]>0?-16:16)})}
+ // Zeitzonen-Beschriftung
+ if(st.tz)for(let z=-12;z<=12;z++){const lo=z*15;if(Math.abs(lo)>180)continue;label([lo===180?179.9:lo,Math.max(-60,Math.min(60,cb))-12],(z>0?'+':z<0?'−':'±')+Math.abs(z)+' h','#fff',13)}
+ // Beschriftung
+ if(st.lab){const latAt=cl+22,lonAt=Math.max(-55,Math.min(55,cb))+(cb>0?-8:8);
+  SPEC.forEach(s=>{if(!st[s.id])return;s.lab.forEach(([v,t,k])=>label(k==='lat'?[latAt,v]:[v,lonAt],t,s.c,15))});
+  if(st.bk)for(let la=-90+gap;la<90;la+=gap)if(la&&!(st.wk&&Math.abs(Math.abs(la)-WK)<3)&&!(st.pk&&Math.abs(Math.abs(la)-PK)<3))label([cl-12,la],fLat(la),'#fff',13);
+  if(st.lk)for(let lo=-180+gap;lo<180;lo+=gap)if(lo)label([lo,lonAt],fLon(lo),'#fff',13)}
+ if(own){dot(own,'#3cf0b0',7);label(own,fmt(own),'#3cf0b0',15,0,-18)}
+ // Städte
+ if(st.city)CITIES.forEach(c=>{dot([c[1],c[2]],'#fff',4);if(vis([c[1],c[2]]))label([c[1],c[2]],c[0],'#fff',13,8,0,'left')});
+ // Sonne
+ if(zone==='tn'){const s=sun();dot(s,'#ffd84d',9);label(s,'Sonne senkrecht','#ffd84d',13,0,-20)}
+ // Punkte
+ pts.forEach(p=>{dot(p,'#ff6b4a',7);label(p,fmt(p),'#fff',14,0,-18)});
+ if(quiz&&quiz.done){dot(quiz.p,'#ffd84d',9);if(quiz.m&&vis(quiz.m)&&vis(quiz.p))line({type:'LineString',coordinates:[quiz.m,quiz.p]},'#fff',2,[5,5]);if(quiz.m)dot(quiz.m,'#fff',7)}
+ if(step===STEPS.length-1)dot([11.6,50.9],'#ff6b4a',8),label([11.6,50.9],'Jena','#fff',15,12,0,'left');
+};
+const req=f=>{fast=!!f;if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;draw()})};
+// ---------- Bedienelemente ----------
+const mkChk=(el,arr)=>{$(el).innerHTML=arr.map(([id,n,c])=>'<label><input type="checkbox" data-id="'+id+'"'+(st[id]?' checked':'')+'>'+(c?'<span class="sw" style="background:'+c+'"></span>':'')+n+'</label>').join('');
+ $(el).addEventListener('change',e=>{st[e.target.dataset.id]=e.target.checked;req()})};
+mkChk('chkS',SPEC.map(s=>[s.id,s.n,s.c]));
+mkChk('chkG',[['bk','Breitenkreise','#fff'],['lk','Längenhalbkreise (Meridiane)','#fff']]);
+mkChk('chkM',[['lab','Beschriftung'],['pol','Nordpol, Südpol und Erdachse'],['city','Städte'],['tz','Zeitzonen (idealisiert)']]);
+const sync=()=>document.querySelectorAll('.chk input').forEach(i=>i.checked=!!st[i.dataset.id]);
+const seg=(el,fn)=>$(el).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;[...$(el).children].forEach(x=>x.setAttribute('aria-pressed',x===b));fn(b)});
+seg('gap',b=>{gap=+b.dataset.v;req()});
+seg('zone',b=>{zone=b.dataset.v;$('tnBox').hidden=zone!=='tn';const z=ZONES[zone];$('zLeg').innerHTML=z?z.l.map(([c,t])=>'<span><i style="background:'+c+';opacity:.8"></i>'+t+'</span>').join('')+(z.n?'<span class="note">'+z.n+'</span>':''):'';if(zone==='tn')turn(sun());req()});
+seg('dates',b=>{dec=+b.dataset.d;req()});
+$('time').addEventListener('input',()=>{mez=+$('time').value;$('tLab').textContent=String(Math.floor(mez)%24).padStart(2,'0')+':'+String(Math.round(mez%1*60)).padStart(2,'0');req(true)});
+$('time').addEventListener('change',()=>req());
+let dayAnim=null;
+$('dayRun').addEventListener('click',()=>{if(dayAnim){cancelAnimationFrame(dayAnim);dayAnim=null;$('dayRun').textContent='▶ Tag ablaufen lassen';req();return}
+ $('dayRun').textContent='■ Anhalten';let t0=null;const f=t=>{if(t0===null)t0=t;mez=Math.min(24,(t-t0)/500);$('time').value=mez;$('time').dispatchEvent(new Event('input'));if(mez<24)dayAnim=requestAnimationFrame(f);else{dayAnim=null;$('dayRun').textContent='▶ Tag ablaufen lassen';req()}};
+ mez=0;dayAnim=requestAnimationFrame(f)});
+// eigene Linie
+const parse=s=>{const m=s.replace(/,/g,'.').match(/(\d+(?:\.\d+)?)\s*°?\s*([NS])\s*[\/;]?\s*(\d+(?:\.\d+)?)\s*°?\s*([OEW])/i);if(!m)return null;let la=+m[1]*(m[2].toUpperCase()==='S'?-1:1),lo=+m[3]*(m[4].toUpperCase()==='W'?-1:1);if(Math.abs(la)>90||Math.abs(lo)>180)return null;return [lo,la]};
+$('ownGo').addEventListener('click',()=>{const p=parse($('own').value);if(!p){$('ownMsg').textContent='Bitte so eingeben: 53° N 8° O (Breite zuerst, dann Länge).';return}own=p;$('ownMsg').textContent='Grün: Breitenkreis '+fLat(p[1])+' und Längenhalbkreis '+fLon(p[0])+'.';turn(p);req()});
+$('own').addEventListener('keydown',e=>{if(e.key==='Enter')$('ownGo').click()});
+$('ownOff').addEventListener('click',()=>{own=null;$('ownMsg').textContent='';req()});
 // Schritte
+let step=0;
 $('dots').innerHTML=STEPS.map((s,i)=>'<button type="button" aria-label="Schritt '+(i+1)+': '+s[0]+'"></button>').join('');
-$('chk').innerHTML=G.map(L=>'<label><input type="checkbox" data-id="'+L.id+'"><span class="sw" style="background:'+L.col+'"></span>'+L.name+'</label>').join('');
-const syncChk=()=>[...$('chk').querySelectorAll('input')].forEach(c=>c.checked=on[c.dataset.id]);
-const go=i=>{step=Math.max(0,Math.min(STEPS.length-1,i));const s=STEPS[step];G.forEach(L=>on[L.id]=s[2].includes(L.id));
+const go=i=>{step=Math.max(0,Math.min(STEPS.length-1,i));const s=STEPS[step];['aeq','nm','wk','pk','dg','bk','lk'].forEach(k=>st[k]=!!s[2][k]);
  $('stepno').textContent='Schritt '+(step+1)+' von '+STEPS.length;$('stepH').textContent=s[0];$('stepT').textContent=s[1];
  [...$('dots').children].forEach((b,j)=>b.setAttribute('aria-current',j===step));$('prev').disabled=step===0;$('next').textContent=step===STEPS.length-1?'Von vorn':'Weiter';
- if(step===2)turn([0,-20]);if(step===7)turn([180,-20]);if(step===8)turn([12,-35]);
- syncChk();draw()};
+ sync();if(s[3])turn([s[3][0],-s[3][1]]);req()};
 $('dots').addEventListener('click',e=>{const b=e.target.closest('button');b&&go([...$('dots').children].indexOf(b))});
 $('prev').addEventListener('click',()=>go(step-1));$('next').addEventListener('click',()=>go(step===STEPS.length-1?0:step+1));
-$('chk').addEventListener('change',e=>{on[e.target.dataset.id]=e.target.checked;draw()});
-$('zone').addEventListener('change',()=>{$('zoneNote').textContent=ZN[$('zone').value]||'';draw()});
-// Drehen
-const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-let anim=null;
-const turn=([lon,lat])=>{const from=proj.rotate(),to=[-lon,lat,0];if(reduce){proj.rotate(to);draw();return}
- const it=d3.geoInterpolate([-from[0],-from[1]],[lon,-lat]),t0=performance.now();cancelAnimationFrame(anim);
- const f=t=>{const k=Math.min(1,(t-t0)/700),e=k<.5?2*k*k:1-((-2*k+2)**2)/2,p=it(e);proj.rotate([-p[0],-p[1],0]);draw();if(k<1)anim=requestAnimationFrame(f)};anim=requestAnimationFrame(f)};
+// Drehen, Zoomen
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;let anim=null;
+const turn=p=>{const to=[-p[0],-p[1]];if(reduce){rot=to;req();return}const it=d3.geoInterpolate([-rot[0],-rot[1]],[p[0],p[1]]),t0=performance.now();cancelAnimationFrame(anim);
+ const f=t=>{const k=Math.min(1,(t-t0)/800),e=k<.5?2*k*k:1-((-2*k+2)**2)/2,q=it(e);rot=[-q[0],-q[1]];if(k<1){fast=true;draw();anim=requestAnimationFrame(f)}else{fast=false;draw()}};anim=requestAnimationFrame(f)};
 let spin=false,last=0;
-const loop=t=>{if(!spin)return;const dt=last?t-last:16;last=t;const r=proj.rotate();proj.rotate([r[0]+dt*.012,r[1],0]);draw();requestAnimationFrame(loop)};
-$('spin').addEventListener('click',()=>{spin=!spin;$('spin').setAttribute('aria-pressed',spin);last=0;if(spin)requestAnimationFrame(loop)});
-[['goEu',[15,-48]],['goAf',[20,-5]],['goAm',[-80,-15]],['goAs',[95,-35]],['goNP',[0,-90]]].forEach(([id,p])=>$(id).addEventListener('click',()=>turn([p[0],-p[1]])));
-let drag=null,moved=false;
-const sp=e=>{const b=svg.getBoundingClientRect();return [(e.clientX-b.left)*600/b.width,(e.clientY-b.top)*600/b.height]};
-svg.addEventListener('pointerdown',e=>{drag={p:sp(e),r:proj.rotate()};moved=false;svg.setPointerCapture(e.pointerId);svg.classList.add('drag')});
-svg.addEventListener('pointermove',e=>{if(!drag)return;const p=sp(e),dx=p[0]-drag.p[0],dy=p[1]-drag.p[1];if(Math.hypot(dx,dy)>4)moved=true;if(!moved)return;const k=.3;proj.rotate([drag.r[0]+dx*k,Math.max(-90,Math.min(90,drag.r[1]-dy*k)),0]);draw()});
-svg.addEventListener('pointerup',e=>{svg.classList.remove('drag');const wasDrag=moved;drag=null;if(!wasDrag)tap(sp(e))});
-svg.tabIndex=0;svg.addEventListener('keydown',e=>{const r=proj.rotate(),m={ArrowLeft:[10,0],ArrowRight:[-10,0],ArrowUp:[0,-10],ArrowDown:[0,10]}[e.key];if(!m)return;e.preventDefault();proj.rotate([r[0]+m[0],Math.max(-90,Math.min(90,r[1]+m[1])),0]);draw()});
-// Quiz
+const loop=t=>{if(!spin)return;const dt=last?Math.min(50,t-last):16;last=t;rot=[rot[0]+dt*.015,rot[1]];fast=true;draw();requestAnimationFrame(loop)};
+$('bSpin').addEventListener('click',()=>{spin=!spin;$('bSpin').setAttribute('aria-pressed',spin);$('bSpin').textContent=(spin?'■':'▶')+' Drehen';last=0;if(spin)requestAnimationFrame(loop);else req()});
+$('bReset').addEventListener('click',()=>{zoom=1;turn([12,28])});
+$('bClear').addEventListener('click',()=>{pts=[];if(quiz){quiz.done=false;quiz.m=null}req()});
+$('bFull').addEventListener('click',async()=>{try{document.fullscreenElement?await document.exitFullscreen():await $('gw').requestFullscreen()}catch(e){$('bFull').textContent='Vollbild nicht möglich'}});
+document.addEventListener('fullscreenchange',()=>setTimeout(size,60));
+const cp=e=>{const b=cv.getBoundingClientRect();return [(e.clientX-b.left)*W/b.width,(e.clientY-b.top)*W/b.height]};
+const onGlobe=p=>Math.hypot(p[0]-400*K,p[1]-400*K)<=R0*zoom*K;
+const ptrs=new Map();let drag=null,moved=false,pinch=null;
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,cp(e));
+ if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),z:zoom};drag=null;moved=true}
+ else{drag={p:cp(e),r:rot.slice()};moved=false}cv.classList.add('drag')});
+cv.addEventListener('pointermove',e=>{const p=cp(e);
+ if(ptrs.has(e.pointerId))ptrs.set(e.pointerId,p);
+ if(pinch&&ptrs.size===2){const [a,b]=[...ptrs.values()];zoom=Math.max(.6,Math.min(4,pinch.z*Math.hypot(a[0]-b[0],a[1]-b[1])/pinch.d));req(true);return}
+ if(drag){const dx=p[0]-drag.p[0],dy=p[1]-drag.p[1];if(Math.hypot(dx,dy)>5*K)moved=true;if(moved){const k=.28/zoom/K;rot=[drag.r[0]+dx*k,Math.max(-90,Math.min(90,drag.r[1]-dy*k))];req(true)}}
+ const ll=onGlobe(p)?proj.invert(p):null;$('ptr').textContent=ll?fmt(ll):'–'});
+const up=e=>{const p=cp(e);ptrs.delete(e.pointerId);cv.classList.remove('drag');if(ptrs.size<2)pinch=null;
+ if(drag&&!moved&&onGlobe(p))tap(p);drag=null;if(fast)req()};
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',e=>{ptrs.delete(e.pointerId);drag=null;pinch=null;req()});
+cv.addEventListener('pointerleave',()=>{if(!drag)$('ptr').textContent='–'});
+cv.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.6,Math.min(4,zoom*Math.exp(-e.deltaY*.0015)));req(true);clearTimeout(cv._w);cv._w=setTimeout(()=>req(),150)},{passive:false});
+cv.addEventListener('keydown',e=>{const m={ArrowLeft:[8,0],ArrowRight:[-8,0],ArrowUp:[0,-8],ArrowDown:[0,8]}[e.key];
+ if(m){e.preventDefault();rot=[rot[0]+m[0]/zoom,Math.max(-90,Math.min(90,rot[1]+m[1]/zoom))];req()}
+ if(e.key==='+'||e.key==='='){zoom=Math.min(4,zoom*1.2);req()}if(e.key==='-'){zoom=Math.max(.6,zoom/1.2);req()}});
+// Punkte und Quiz
+const tap=p=>{const ll=proj.invert(p);if(!ll)return;
+ if(quiz&&!quiz.done){quiz.m=ll;quiz.done=true;const d=d3.geoDistance(ll,quiz.p),km=Math.round(d*6371/10)*10,good=qMode==='c'?d/D<=6:km<=700;qN++;if(good)qOk++;
+  $('qFb').innerHTML=(good?'<span class="ok">Treffer!</span> ':'<span class="no">Daneben.</span> ')+'Du hast '+fmt(ll)+' angetippt – etwa '+km.toLocaleString('de-DE')+' km vom Ziel.'+(qMode==='s'?' '+quiz.t+' liegt bei '+fmt(quiz.p)+'.':'')+(good?'':' Der gelbe Punkt zeigt die Lösung.');
+  $('qScore').textContent=qOk+' von '+qN+' richtig';$('qGo').textContent='Nächste Aufgabe';if(!vis(quiz.p))turn(quiz.p);req();return}
+ const i=pts.findIndex(q=>{const s=proj(q);return vis(q)&&Math.hypot(s[0]-p[0],s[1]-p[1])<16*K});
+ if(i>=0)pts.splice(i,1);else pts.push(ll);req()};
+seg('qMode',b=>{qMode=b.dataset.v;if(quiz)newQ()});
 const rnd=(a,b,s)=>Math.round((a+Math.random()*(b-a))/s)*s;
-const newQ=()=>{quiz.done=false;mark=null;$('qFb').textContent='';
- if(quiz.mode==='c'){const p=[rnd(-165,165,15),rnd(-60,60,10)];quiz.t={p,label:fmt(p[0],p[1])};$('qBox').innerHTML='<p style="margin:0">Tippe auf den Globus bei</p><div class="coord">'+quiz.t.label+'</div>'}
- else{const c=CITIES[Math.floor(Math.random()*CITIES.length)];quiz.t={p:[c[1],c[2]],label:c[0]};$('qBox').innerHTML='<p style="margin:0">Wo liegt</p><div class="coord">'+c[0]+'?</div>'}
- score();draw()};
-const score=()=>$('qScore').textContent=quiz.n?quiz.ok+' von '+quiz.n+' richtig':'';
-const tap=pt=>{const ll=proj.invert(pt);if(!ll||Math.hypot(pt[0]-C,pt[1]-C)>R||quiz.done)return;mark=ll;
- const d=d3.geoDistance(ll,quiz.t.p),km=Math.round(d*6371/10)*10,good=quiz.mode==='c'?d*180/Math.PI<=7:km<=800;
- quiz.done=true;quiz.n++;if(good)quiz.ok++;
- $('qFb').innerHTML=(good?'<span class="ok">Treffer!</span> ':'<span class="no">Daneben.</span> ')+'Du hast '+fmt(ll[0],ll[1])+' getippt – etwa '+km.toLocaleString('de-DE')+' km vom Ziel entfernt.'+(quiz.mode==='s'?' '+quiz.t.label+' liegt bei '+fmt(quiz.t.p[0],quiz.t.p[1])+'.':'')+(good?'':' Der gelbe Punkt zeigt die Lösung.');
- if(!vis(quiz.t.p))turn(quiz.t.p);score();draw()};
-const qm=m=>{quiz.mode=m;$('qC').setAttribute('aria-pressed',m==='c');$('qS').setAttribute('aria-pressed',m==='s');newQ()};
-$('qC').addEventListener('click',()=>qm('c'));$('qS').addEventListener('click',()=>qm('s'));$('qNew').addEventListener('click',newQ);
-go(0);newQ();
+const newQ=()=>{$('qFb').textContent='';if(qMode==='c'){const p=[rnd(-165,165,15),rnd(-60,60,10)];quiz={p,t:fmt(p),done:false};$('qBox').innerHTML='<p style="margin:0">Tippe auf den Globus bei</p><div class="coord">'+quiz.t+'</div>'}
+ else{const c=CITIES[Math.floor(Math.random()*CITIES.length)];quiz={p:[c[1],c[2]],t:c[0],done:false};$('qBox').innerHTML='<p style="margin:0">Wo liegt</p><div class="coord">'+c[0]+'?</div><p class="note" style="margin:0">Tipp: „Städte“ unter „Mehr zeigen“ ausschalten, sonst ist es zu leicht.</p>'}
+ $('qGo').textContent='Neue Aufgabe';req()};
+$('qGo').addEventListener('click',newQ);
+// Start
+Promise.all([loadTex('img/erde-tag.jpg'),loadTex('img/erde-nacht.jpg').catch(()=>null)]).then(([d,n])=>{TW=d.w;TH=d.h;DAY=d.d;NIGHT=n&&n.w===d.w?n.d:null;$('load').remove();size()}).catch(()=>{$('load').textContent='Satellitenbild konnte nicht geladen werden.'});
+const ro=new ResizeObserver(()=>{if(DAY)size()});ro.observe(cv);
+go(0);
 }
 </script>
 </body>
