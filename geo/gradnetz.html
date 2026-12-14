@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gradnetz-Trainer – kaiserlicht</title>
+<meta name="claude:search" content="Übungswerkzeug zum Gradnetz der Erde für den Geografieunterricht: Auf einer Weltkarte mit Breiten- und Längenkreisen Punkte nach Koordinaten setzen oder die Koordinaten eines markierten Punkts ablesen, mit Punktestand und Rückmeldung. Koordinaten-Quiz, Breitengrad und Längengrad üben.">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="nav"><div class="wrap"><a class="logo" href="../index.html">kaiser<span>licht</span></a>
+<ul><li><a href="../index.html#galerie">Fotos</a></li><li><a href="index.html" aria-current="page">Geo-Tools</a></li><li><a href="../index.html#ueber">Über mich</a></li></ul></div></header>
+
+<section class="ghead"><div class="wrap">
+<a class="crumb" href="index.html">← Alle Geo-Tools</a>
+<h1>Gradnetz-Trainer</h1>
+<p>Jeder Ort der Erde hat eine Adresse aus Breite und Länge. Übe, Punkte zu setzen und Koordinaten abzulesen – erst die Breite, dann die Länge.</p>
+</div></section>
+
+<style>
+.lay{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:900px){.lay{grid-template-columns:minmax(0,1fr)}}
+.mapbox{background:#0f2430;border-radius:16px;overflow:hidden;position:relative}
+#map{display:block;width:100%;height:auto;cursor:crosshair;touch-action:manipulation}
+.read{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:10px;font-size:15px;color:var(--soft)}
+.read b{color:var(--ink);font-family:Archivo}
+.side{display:grid;gap:16px}
+.task{background:var(--field);border-radius:16px;padding:20px}
+.task h3{margin-bottom:8px}
+.coord{font-family:Archivo;font-weight:800;font-size:clamp(28px,4vw,38px);line-height:1.1;margin:6px 0 12px}
+.fb{min-height:3.2em;margin:12px 0}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) 90px;gap:8px;margin-bottom:10px}
+.score{display:flex;gap:18px;font-size:15px;color:var(--soft)}
+.score b{font-family:Archivo;font-size:24px;color:var(--ink);display:block}
+.facts{background:var(--pale);border-radius:16px;padding:20px;font-size:15px}
+.facts p{margin:0 0 10px}
+.facts b{color:var(--ink)}
+.lv{display:flex;gap:8px;flex-wrap:wrap}
+</style>
+<main class="tool"><div class="wrap">
+<div class="panel">
+<div class="row" style="justify-content:space-between;margin-bottom:16px">
+<div class="row" role="group" aria-label="Übung wählen"><button type="button" class="ghost" id="mSet" aria-pressed="true">Punkt setzen</button><button type="button" class="ghost" id="mRead" aria-pressed="false">Koordinaten ablesen</button><button type="button" class="ghost" id="mFree" aria-pressed="false">Frei erkunden</button></div>
+<div class="lv" role="group" aria-label="Schwierigkeit"><button type="button" class="ghost" id="lv10" aria-pressed="true">10°-Schritte</button><button type="button" class="ghost" id="lv5" aria-pressed="false">5°-Schritte</button></div>
+</div>
+<div class="lay">
+<div>
+<div class="mapbox"><svg id="map" viewBox="-18 -10 390 202" role="img" aria-label="Weltkarte mit Gradnetz"></svg></div>
+<div class="read"><span>Zeiger: <b id="cur">–</b></span><span class="note">Rot: Äquator und Nullmeridian (Greenwich)</span></div>
+</div>
+<div class="side">
+<div class="task" id="task" aria-live="polite"></div>
+<div class="score"><span><b id="sOk">0</b>richtig</span><span><b id="sAll">0</b>Aufgaben</span><span><b id="sStreak">0</b>in Folge</span></div>
+<div class="facts">
+<p><b>Breitenkreise</b> laufen parallel zum Äquator. Man zählt von 0° am Äquator bis 90° an den Polen – nach <b>Norden (N)</b> oder <b>Süden (S)</b>.</p>
+<p><b>Längenhalbkreise</b> (Meridiane) verbinden Nord- und Südpol. Man zählt vom Nullmeridian durch Greenwich bis 180° – nach <b>Osten (O)</b> oder <b>Westen (W)</b>.</p>
+<p style="margin:0">Beispiel: Jena liegt bei etwa <b>51° N / 12° O</b>.</p>
+</div>
+</div>
+</div>
+</div>
+</div></main>
+
+<footer class="foot"><div class="wrap"><span>© 2026 Lars Kaiser</span><nav><a href="../impressum.html">Impressum</a><a href="../datenschutz.html">Datenschutz</a></nav></div></footer>
+
+<script src="land.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id),svg=$('map');
+const X=lon=>lon+180,Y=lat=>90-lat;
+const fLat=v=>Math.abs(v)+'° '+(v>0?'N':v<0?'S':''),fLon=v=>Math.abs(v)+'° '+(v>0?'O':v<0?'W':'');
+const fmt=(la,lo)=>fLat(la).trim()+' / '+fLon(lo).trim();
+let mode='set',step=10,task=null,mark=null,ok=0,all=0,streak=0,answered=false;
+// statische Karte
+let B='<rect x="0" y="0" width="360" height="180" fill="#2a6f8f"/><path d="'+LAND+'" fill="#8fb98a" stroke="#5f8a5c" stroke-width=".25"/>';
+const lines=s=>{let g='';for(let la=-80;la<=80;la+=s)if(la)g+='<line x1="0" x2="360" y1="'+Y(la)+'" y2="'+Y(la)+'" stroke="#fff" stroke-opacity="'+(la%10?'.18':'.4')+'" stroke-width="'+(la%10?.25:.35)+'"/>';
+ for(let lo=-180+s;lo<180;lo+=s)if(lo)g+='<line x1="'+X(lo)+'" x2="'+X(lo)+'" y1="0" y2="180" stroke="#fff" stroke-opacity="'+(lo%10?'.18':'.4')+'" stroke-width="'+(lo%10?.25:.35)+'"/>';
+ g+='<line x1="0" x2="360" y1="90" y2="90" stroke="#ff6b4a" stroke-width=".8"/><line x1="180" x2="180" y1="0" y2="180" stroke="#ff6b4a" stroke-width=".8"/>';
+ for(let la=-60;la<=60;la+=30)g+='<text x="-2" y="'+(Y(la)+1.5)+'" text-anchor="end" font-size="6" fill="#9fb6c2" font-family="Inter">'+(la?fLat(la):'0°')+'</text>';
+ for(let lo=-150;lo<=150;lo+=30)g+='<text x="'+X(lo)+'" y="-2.5" text-anchor="middle" font-size="6" fill="#9fb6c2" font-family="Inter">'+(lo?fLon(lo):'0°')+'</text>';
+ g+='<text x="-2" y="'+(Y(90)+3)+'" text-anchor="end" font-size="6" fill="#9fb6c2">90° N</text><text x="-2" y="'+Y(-90)+'" text-anchor="end" font-size="6" fill="#9fb6c2">90° S</text>';
+ return g};
+const rnd=(a,b)=>Math.round((a+Math.random()*(b-a))/step)*step;
+const newTask=()=>{answered=false;mark=null;task={la:rnd(-70,70),lo:rnd(-170,170)};render()};
+const draw=()=>{let g=B+lines(step);
+ if(mode==='read'&&task)g+=pin(task.la,task.lo,'#ffd36b');
+ if(mark)g+=pin(mark.la,mark.lo,mode==='free'?'#ffd36b':'#fff');
+ if(mode==='set'&&answered)g+=pin(task.la,task.lo,'#ffd36b')+'<line x1="'+X(mark.lo)+'" y1="'+Y(mark.la)+'" x2="'+X(task.lo)+'" y2="'+Y(task.la)+'" stroke="#fff" stroke-width=".5" stroke-dasharray="1.5 1"/>';
+ svg.innerHTML=g};
+const pin=(la,lo,c)=>'<circle cx="'+X(lo)+'" cy="'+Y(la)+'" r="3.2" fill="'+c+'" stroke="#0f2430" stroke-width=".9"/><circle cx="'+X(lo)+'" cy="'+Y(la)+'" r="6" fill="none" stroke="'+c+'" stroke-width=".6"/>';
+const opts=(max,a,b)=>{let o='';for(let v=0;v<=max;v+=step)o+='<option value="'+v+'">'+v+'°</option>';return o};
+const render=()=>{
+ const t=$('task');
+ if(mode==='set')t.innerHTML='<h3>Setze einen Punkt bei</h3><div class="coord">'+fmt(task.la,task.lo)+'</div><p class="note">Tippe auf die Karte.</p><div class="fb" id="fb"></div><button type="button" id="nx">Neue Aufgabe</button>';
+ else if(mode==='read')t.innerHTML='<h3>Welche Koordinaten hat der gelbe Punkt?</h3><label for="aLa">Breite</label><div class="pair"><select id="aLa">'+opts(90)+'</select><select id="aNS"><option>N</option><option>S</option></select></div><label for="aLo">Länge</label><div class="pair"><select id="aLo">'+opts(180)+'</select><select id="aOW"><option>O</option><option>W</option></select></div><div class="row"><button type="button" id="chk">Prüfen</button><button type="button" class="ghost" id="nx">Neuer Punkt</button></div><div class="fb" id="fb"></div>';
+ else t.innerHTML='<h3>Frei erkunden</h3><p>Tippe irgendwo auf die Karte – die Koordinaten erscheinen hier.</p><div class="coord" id="fc">'+(mark?fmt(mark.la,mark.lo):'–')+'</div><p class="note">Gerundet auf ganze Grad.</p>';
+ const nx=$('nx');nx&&nx.addEventListener('click',newTask);
+ const chk=$('chk');chk&&chk.addEventListener('click',check);
+ draw();score()};
+const score=()=>{$('sOk').textContent=ok;$('sAll').textContent=all;$('sStreak').textContent=streak};
+const result=(good,msg)=>{if(!answered){all++;if(good){ok++;streak++}else streak=0}answered=true;$('fb').innerHTML=msg;score()};
+const check=()=>{if(answered)return;const la=+$('aLa').value*($('aNS').value==='S'?-1:1),lo=+$('aLo').value*($('aOW').value==='W'?-1:1);
+ const g=la===task.la&&(lo===task.lo||Math.abs(lo)===180&&Math.abs(task.lo)===180);
+ const hint=[];if(la!==task.la)hint.push(Math.sign(la)!==Math.sign(task.la)&&task.la?'Prüfe: Nord- oder Südhalbkugel?':'Die Breite stimmt noch nicht.');if(lo!==task.lo)hint.push(Math.sign(lo)!==Math.sign(task.lo)&&task.lo?'Prüfe: östlich oder westlich von Greenwich?':'Die Länge stimmt noch nicht.');
+ result(g,g?'<span class="ok">Richtig!</span> '+fmt(task.la,task.lo):'<span class="no">Noch nicht.</span> '+hint.join(' ')+' Lösung: <b>'+fmt(task.la,task.lo)+'</b>');draw()};
+const pt=e=>{const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(svg.getScreenCTM().inverse());return {la:Math.round(90-q.y),lo:Math.round(q.x-180)}};
+const inMap=c=>c.la<=90&&c.la>=-90&&c.lo>=-180&&c.lo<=180;
+svg.addEventListener('pointermove',e=>{const c=pt(e);$('cur').textContent=inMap(c)?fmt(c.la,c.lo):'–'});
+svg.addEventListener('pointerleave',()=>$('cur').textContent='–');
+svg.addEventListener('click',e=>{const c=pt(e);if(!inMap(c))return;
+ if(mode==='free'){mark=c;$('fc').textContent=fmt(c.la,c.lo);draw();return}
+ if(mode!=='set'||answered)return;mark=c;
+ const d=Math.hypot(c.la-task.la,c.lo-task.lo),tol=step===10?5:3,g=d<=tol;
+ result(g,(g?'<span class="ok">Treffer!</span> ':'<span class="no">Daneben.</span> ')+'Du hast '+fmt(c.la,c.lo)+' gesetzt, das sind etwa '+Math.round(d)+'° Abstand.'+(g?'':' Der gelbe Punkt zeigt die Lösung.'));draw()});
+const setMode=m=>{mode=m;[['mSet','set'],['mRead','read'],['mFree','free']].forEach(([id,v])=>$(id).setAttribute('aria-pressed',v===m));mark=null;m==='free'?(task=null,render()):newTask()};
+$('mSet').addEventListener('click',()=>setMode('set'));$('mRead').addEventListener('click',()=>setMode('read'));$('mFree').addEventListener('click',()=>setMode('free'));
+const setLv=s=>{step=s;$('lv10').setAttribute('aria-pressed',s===10);$('lv5').setAttribute('aria-pressed',s===5);mode==='free'?render():newTask()};
+$('lv10').addEventListener('click',()=>setLv(10));$('lv5').addEventListener('click',()=>setLv(5));
+newTask();
+}
+</script>
+</body>
+</html>

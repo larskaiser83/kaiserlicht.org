@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maßstabsrechner – kaiserlicht</title>
+<meta name="claude:search" content="Rechner für Kartenmaßstäbe im Geografieunterricht: Strecke auf der Karte in Zentimetern eingeben, Maßstab wählen oder frei eintragen und die Entfernung in der Wirklichkeit ablesen, auch umgekehrt. Maßstab umrechnen, Kartenentfernung.">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="nav"><div class="wrap"><a class="logo" href="../index.html">kaiser<span>licht</span></a>
+<ul><li><a href="../index.html#galerie">Fotos</a></li><li><a href="index.html" aria-current="page">Geo-Tools</a></li><li><a href="../index.html#ueber">Über mich</a></li></ul></div></header>
+<section class="ghead"><div class="wrap"><a class="crumb" href="index.html">← Alle Geo-Tools</a><h1>Maßstabsrechner</h1><p>Wie weit ist das in Wirklichkeit? Strecke auf der Karte messen, Maßstab wählen – oder umgekehrt aus einer echten Entfernung die Kartenstrecke berechnen.</p></div></section>
+<style>.bar{height:14px;border-radius:7px;background:var(--line);overflow:hidden;margin-top:14px}.bar i{display:block;height:100%;background:var(--acc)}</style>
+<main class="tool"><div class="wrap"><div class="panel">
+<div class="row" role="group" aria-label="Richtung" style="margin-bottom:16px"><button type="button" class="ghost" id="d1" aria-pressed="true">Karte → Wirklichkeit</button><button type="button" class="ghost" id="d2" aria-pressed="false">Wirklichkeit → Karte</button></div>
+<div class="f3">
+<div><label for="val" id="valL">Strecke auf der Karte (cm)</label><input id="val" type="number" inputmode="decimal" min="0" step="0.1" value="4"></div>
+<div><label for="ms">Maßstab 1 :</label><select id="ms"><option value="5000">5 000 (Stadtplan)</option><option value="25000">25 000 (Wanderkarte)</option><option value="50000">50 000 (Topografische Karte)</option><option value="200000">200 000 (Straßenkarte)</option><option value="1000000" selected>1 000 000 (Atlas Deutschland)</option><option value="15000000">15 000 000 (Atlas Europa)</option><option value="x">Eigener Maßstab …</option></select></div>
+<div id="ownBox" hidden><label for="own">Eigener Maßstab 1 :</label><input id="own" type="number" inputmode="numeric" min="1" step="1" value="100000"></div>
+</div>
+<div class="res" id="out" style="margin-top:22px"></div>
+<p class="note" id="rule"></p>
+</div></div></main>
+<footer class="foot"><div class="wrap"><span>© 2026 Lars Kaiser</span><nav><a href="../impressum.html">Impressum</a><a href="../datenschutz.html">Datenschutz</a></nav></div></footer>
+<script>
+{const $=id=>document.getElementById(id);let dir=1;const f=(n,d=2)=>n.toLocaleString('de-DE',{maximumFractionDigits:d});
+const run=()=>{$('ownBox').hidden=$('ms').value!=='x';const m=$('ms').value==='x'?(+$('own').value||1):+$('ms').value,v=parseFloat(String($('val').value).replace(',','.'))||0;
+$('valL').textContent=dir===1?'Strecke auf der Karte (cm)':'Entfernung in der Wirklichkeit (km)';
+if(dir===1){const km=v*m/100000;$('out').innerHTML=f(km)+' km<small>'+f(v)+' cm auf der Karte = '+f(v*m/100,0)+' m in der Natur</small>'}
+else{const cm=v*100000/m;$('out').innerHTML=f(cm)+' cm<small>'+f(v)+' km in der Natur sind auf der Karte '+f(cm*10,1)+' mm lang</small>'}
+$('rule').textContent='Merkregel: Bei 1 : '+m.toLocaleString('de-DE')+' entspricht 1 cm auf der Karte '+f(m/100000,3)+' km ('+f(m/100,0)+' m) in der Wirklichkeit.'};
+['val','own'].forEach(i=>$(i).addEventListener('input',run));$('ms').addEventListener('change',run);
+const sd=d=>{dir=d;$('d1').setAttribute('aria-pressed',d===1);$('d2').setAttribute('aria-pressed',d===2);$('val').value=d===1?4:40;run()};
+$('d1').addEventListener('click',()=>sd(1));$('d2').addEventListener('click',()=>sd(2));run()}
+</script>
+</body>
+</html>

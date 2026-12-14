@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Klimadiagramm – kaiserlicht</title>
+<meta name="claude:search" content="Werkzeug zum Zeichnen von Klimadiagrammen im Geografieunterricht: zwölf Monatswerte für Temperatur und Niederschlag eintragen oder eine Beispielstation wählen, das Diagramm nach Walter und Lieth entsteht sofort mit Jahresmittel und Jahresniederschlag. Klimadiagramm erstellen.">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="nav"><div class="wrap"><a class="logo" href="../index.html">kaiser<span>licht</span></a>
+<ul><li><a href="../index.html#galerie">Fotos</a></li><li><a href="index.html" aria-current="page">Geo-Tools</a></li><li><a href="../index.html#ueber">Über mich</a></li></ul></div></header>
+<section class="ghead"><div class="wrap"><a class="crumb" href="index.html">← Alle Geo-Tools</a><h1>Klimadiagramm</h1><p>Zwölf Monatswerte eintragen oder eine Beispielstation wählen – das Diagramm entsteht sofort. Wie üblich gilt: 10 °C auf der Temperaturachse entsprechen 20 mm Niederschlag.</p></div></section>
+<style>.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:28px}@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}#chart{width:100%;height:340px;display:block;background:var(--field);border-radius:14px}.sp{height:12px}</style>
+<main class="tool"><div class="wrap"><div class="panel two">
+<div>
+<label for="st">Beispielstation</label><select id="st"></select><div class="sp"></div>
+<label for="ort">Ort</label><input id="ort"><div class="sp"></div>
+<label for="temp">Temperatur (°C), Jan–Dez</label><input id="temp"><div class="sp"></div>
+<label for="nied">Niederschlag (mm), Jan–Dez</label><input id="nied">
+<p class="note">Werte durch Komma oder Semikolon trennen. Beispielwerte gerundet, nur zur Übung.</p>
+<div class="res" id="kOut" style="font-size:24px"></div>
+</div>
+<svg id="chart" role="img" aria-label="Klimadiagramm"></svg>
+</div></div></main>
+<footer class="foot"><div class="wrap"><span>© 2026 Lars Kaiser</span><nav><a href="../impressum.html">Impressum</a><a href="../datenschutz.html">Datenschutz</a></nav></div></footer>
+<script>
+{const $=id=>document.getElementById(id),svg=$('chart');
+const S=[['Jena','0.5;1.5;5;9;13.5;16.5;18.5;18;14;9.5;4.5;1.5','35;30;40;40;60;65;70;60;45;35;40;40'],
+['Manaus (Regenwald)','26.5;26.5;26.5;26.5;26.8;26.8;27;27.7;28;28;27.6;27','260;290;315;300;255;115;85;60;85;125;180;220'],
+['Kairo (Wüste)','14;15.5;18;21.5;25;27;28;28;26;23.5;19;15.5','5;4;4;1;1;0;0;0;0;1;3;5'],
+['Mumbai (Monsun)','24;25;27;28.5;30;29;27.5;27.5;27.5;28.5;27.5;25.5','1;1;0;1;15;520;840;570;340;90;15;3'],
+['Moskau (kontinental)','-6.5;-6.5;-1;6.5;13;17;19;17;11.5;5.5;-0.5;-5','52;41;35;37;49;80;84;82;68;71;55;52'],
+['Murmansk (subpolar)','-10;-10;-6.5;-1.5;4;9.5;13;11;6.5;0.5;-4.5;-8','35;27;28;26;36;54;64;66;54;49;40;36']];
+$('st').innerHTML=S.map((s,i)=>'<option value="'+i+'">'+s[0]+'</option>').join('');
+const load=i=>{const s=S[i];$('ort').value=s[0];$('temp').value=s[1].replaceAll(';','; ');$('nied').value=s[2].replaceAll(';','; ');draw()};
+const fmt=(n,d=1)=>n.toLocaleString('de-DE',{maximumFractionDigits:d});
+const nums=s=>s.replace(/(\d),(\d)/g,'$1.$2').split(/[;\s]+/).map(x=>parseFloat(x)).filter(x=>!isNaN(x));
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const M=['J','F','M','A','M','J','J','A','S','O','N','D'];
+const draw=()=>{const T=nums($('temp').value),N=nums($('nied').value),w=svg.clientWidth||600,h=340;svg.setAttribute('viewBox','0 0 '+w+' '+h);
+ if(T.length!==12||N.length!==12){svg.innerHTML='<text x="20" y="40" fill="currentColor">Bitte je genau 12 Werte eingeben (T: '+T.length+', N: '+N.length+').</text>';$('kOut').textContent='';return}
+ const L=44,R=52,top=34,bot=34,pw=w-L-R,ph=h-top-bot,st=pw/12;
+ const nMax=Math.max(...N),tMin=Math.min(-10,Math.floor(Math.min(...T)/10)*10),tMax=Math.max(30,Math.ceil(Math.max(...T)/10)*10,Math.ceil(Math.min(nMax,200)/20)*10);
+ const y=t=>top+ph*(tMax-t)/(tMax-tMin),yn=n=>n<=100?y(n/2):y(50+(n-100)/10);
+ let g='';
+ for(let t=tMin;t<=tMax;t+=10){g+='<line x1="'+L+'" x2="'+(L+pw)+'" y1="'+y(t)+'" y2="'+y(t)+'" stroke="currentColor" stroke-opacity=".15"/><text x="'+(L-8)+'" y="'+(y(t)+4)+'" text-anchor="end" font-size="12" fill="#e0553a">'+t+'</text>';if(t>=0)g+='<text x="'+(L+pw+8)+'" y="'+(y(t)+4)+'" font-size="12" fill="#2f7fa0">'+(t<=50?t*2:100+(t-50)*10)+'</text>'}
+ N.forEach((n,i)=>{const yy=Math.max(top,yn(n)),y0=y(0);g+='<rect x="'+(L+i*st+st*.18)+'" y="'+yy+'" width="'+st*.64+'" height="'+Math.max(0,y0-yy)+'" fill="#2f7fa0" opacity="'+(n>100?.95:.7)+'" rx="3"/>'});
+ g+='<polyline fill="none" stroke="#e0553a" stroke-width="3" stroke-linejoin="round" points="'+T.map((t,i)=>(L+i*st+st/2)+','+y(t)).join(' ')+'"/>';
+ T.forEach((t,i)=>g+='<circle cx="'+(L+i*st+st/2)+'" cy="'+y(t)+'" r="3.5" fill="#e0553a"/>');
+ M.forEach((m,i)=>g+='<text x="'+(L+i*st+st/2)+'" y="'+(h-12)+'" text-anchor="middle" font-size="12" fill="currentColor">'+m+'</text>');
+ g+='<text x="'+L+'" y="20" font-size="14" font-weight="600" fill="currentColor">'+esc($('ort').value)+'</text><text x="'+(L+pw)+'" y="20" text-anchor="end" font-size="12" fill="currentColor" opacity=".7">°C rot · mm blau'+(nMax>100?' · über 100 mm gestaucht':'')+'</text>';
+ svg.innerHTML=g;const avg=T.reduce((a,b)=>a+b,0)/12,sum=N.reduce((a,b)=>a+b,0),hum=T.filter((t,i)=>N[i]>2*t).length;
+ $('kOut').innerHTML='Ø '+fmt(avg)+' °C · '+fmt(sum,0)+' mm<small>Jahresmittel und Jahresniederschlag · '+hum+' humide, '+(12-hum)+' aride Monate</small>'};
+$('st').addEventListener('change',()=>load(+$('st').value));['ort','temp','nied'].forEach(i=>$(i).addEventListener('input',draw));
+const ro=new ResizeObserver(draw);ro.observe(svg);load(0)}
+</script>
+</body>
+</html>

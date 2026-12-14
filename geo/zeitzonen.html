@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zeitzonenrechner – kaiserlicht</title>
+<meta name="claude:search" content="Interaktiver Zeitzonenrechner für den Geografieunterricht: Ort, Datum und Uhrzeit wählen, dann zeigt eine Weltkarte mit Zeitzonenstreifen und Tag-Nacht-Grenze die Ortszeiten von über 20 Städten samt Rechenweg. Umschaltbar zwischen Normalzeit wie im Atlas und echter Sommerzeit. Weltzeituhr, Zeitverschiebung berechnen.">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="nav"><div class="wrap"><a class="logo" href="../index.html">kaiser<span>licht</span></a>
+<ul><li><a href="../index.html#galerie">Fotos</a></li><li><a href="index.html" aria-current="page">Geo-Tools</a></li><li><a href="../index.html#ueber">Über mich</a></li></ul></div></header>
+
+<section class="ghead"><div class="wrap">
+<a class="crumb" href="index.html">← Alle Geo-Tools</a>
+<h1>Zeitzonenrechner</h1>
+<p>Ort und Uhrzeit wählen – die Karte zeigt, wie spät es überall sonst ist und wo gerade Nacht herrscht. Eine Stadt antippen, um den Rechenweg zu sehen.</p>
+</div></section>
+
+<style>
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:14px;align-items:end}
+.modes{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.mapbox{margin-top:22px;background:#0f2430;border-radius:16px;overflow:hidden;position:relative}
+#map{display:block;width:100%;height:auto;cursor:pointer;touch-action:manipulation}
+.calc{margin-top:22px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+@media(max-width:820px){.calc{grid-template-columns:minmax(0,1fr)}}
+.steps{background:var(--field);border-radius:14px;padding:18px 20px}
+.steps ol{margin:10px 0 0;padding-left:22px}.steps li{margin:6px 0}
+.big{font-family:Archivo;font-weight:800;font-size:clamp(30px,5vw,48px);line-height:1.1;color:var(--ink)}
+.big span{color:var(--acc)}
+table{width:100%;border-collapse:collapse;font-size:15px;background:var(--field);border-radius:14px;overflow:hidden}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line)}
+th{font-size:13px;color:var(--soft);font-weight:600}
+tbody tr{cursor:pointer}tbody tr:hover{background:var(--pale)}
+tr.org td{background:color-mix(in srgb,var(--acc) 18%,transparent);font-weight:600}
+tr.tgt td{background:color-mix(in srgb,var(--blue) 18%,transparent);font-weight:600}
+.tag{font-size:12px;padding:1px 7px;border-radius:99px;background:var(--pale);color:var(--soft);white-space:nowrap}
+td.t{font-family:Archivo;font-weight:800;font-size:17px;white-space:nowrap}
+</style>
+<main class="tool"><div class="wrap">
+<div class="panel">
+<div class="ctl">
+<div><label for="org">Ausgangsort</label><select id="org"></select></div>
+<div><label for="dat">Datum</label><input id="dat" type="date"></div>
+<div><label for="tim">Uhrzeit am Ausgangsort</label><input id="tim" type="time" value="12:00" step="60"></div>
+<div class="row"><button type="button" class="ghost" id="m1" aria-label="Eine Stunde früher">−1 h</button><button type="button" class="ghost" id="p1" aria-label="Eine Stunde später">+1 h</button><button type="button" id="now">Jetzt</button></div>
+</div>
+<div class="modes" role="group" aria-label="Zeitmodus">
+<button type="button" class="ghost" id="mStd" aria-pressed="true">Normalzeit (wie im Atlas)</button>
+<button type="button" class="ghost" id="mDst" aria-pressed="false">Mit Sommerzeit (echte Uhrzeit)</button>
+</div>
+<div class="mapbox"><svg id="map" viewBox="0 -14 360 194" role="img" aria-label="Weltkarte mit Zeitzonen, Tag- und Nachtseite und Städten"></svg></div>
+<p class="note">Streifen oben: Abweichung von der Weltzeit (UTC) und die Uhrzeit, die dort nach der Normalzeit gilt. Viele Länder folgen Landesgrenzen statt den Streifen – deshalb weichen einzelne Städte ab (z. B. Peking, Neu-Delhi). Die Tag-Nacht-Grenze ist vereinfacht berechnet.</p>
+</div>
+
+<div class="calc">
+<div class="steps" id="steps" aria-live="polite"></div>
+<div class="scroll"><table><thead><tr><th>Stadt</th><th>Ortszeit</th><th>Unterschied</th><th>Zone</th></tr></thead><tbody id="tb"></tbody></table></div>
+</div>
+</div></main>
+
+<footer class="foot"><div class="wrap"><span>© 2026 Lars Kaiser</span><nav><a href="../impressum.html">Impressum</a><a href="../datenschutz.html">Datenschutz</a></nav></div></footer>
+
+<script src="land.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+// Name, Normalzeit-Abweichung (h), IANA-Zone, Länge, Breite
+const C=[['Honolulu',-10,'Pacific/Honolulu',-157.9,21.3],['Los Angeles',-8,'America/Los_Angeles',-118.2,34.1],['Mexiko-Stadt',-6,'America/Mexico_City',-99.1,19.4],['Chicago',-6,'America/Chicago',-87.6,41.9],['New York',-5,'America/New_York',-74,40.7],['Rio de Janeiro',-3,'America/Sao_Paulo',-43.2,-22.9],['Buenos Aires',-3,'America/Argentina/Buenos_Aires',-58.4,-34.6],['Reykjavík',0,'Atlantic/Reykjavik',-21.9,64.1],['London',0,'Europe/London',-0.1,51.5],['Lissabon',0,'Europe/Lisbon',-9.1,38.7],['Berlin',1,'Europe/Berlin',13.4,52.5],['Kapstadt',2,'Africa/Johannesburg',18.4,-33.9],['Kairo',2,'Africa/Cairo',31.2,30],['Moskau',3,'Europe/Moscow',37.6,55.8],['Nairobi',3,'Africa/Nairobi',36.8,-1.3],['Dubai',4,'Asia/Dubai',55.3,25.2],['Neu-Delhi',5.5,'Asia/Kolkata',77.2,28.6],['Bangkok',7,'Asia/Bangkok',100.5,13.8],['Singapur',8,'Asia/Singapore',103.8,1.4],['Peking',8,'Asia/Shanghai',116.4,39.9],['Tokio',9,'Asia/Tokyo',139.7,35.7],['Sydney',10,'Australia/Sydney',151.2,-33.9],['Auckland',12,'Pacific/Auckland',174.8,-36.8]];
+const WT=['So','Mo','Di','Mi','Do','Fr','Sa'],WTL=['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'];
+let org=10,tgt=20,dst=false;
+const pad=n=>String(n).padStart(2,'0');
+const hm=d=>pad(d.getUTCHours())+':'+pad(d.getUTCMinutes());
+const fOff=m=>{const s=m<0?'−':'+',a=Math.abs(m),h=Math.floor(a/60),mi=a%60;return 'UTC'+s+h+(mi?':'+pad(mi):'')};
+const fDiff=m=>{if(!m)return '±0 h';const s=m<0?'−':'+',a=Math.abs(m),h=Math.floor(a/60),mi=a%60;return s+h+(mi?':'+pad(mi):'')+' h'};
+const ifmt={};
+const tzOff=(zone,ms)=>{ // Minuten Abweichung von UTC zu diesem Zeitpunkt
+ try{const f=ifmt[zone]||(ifmt[zone]=new Intl.DateTimeFormat('en-US',{timeZone:zone,hourCycle:'h23',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric'}));
+ const p={};f.formatToParts(new Date(ms)).forEach(x=>p[x.type]=+x.value);
+ return Math.round((Date.UTC(p.year,p.month-1,p.day,p.hour%24,p.minute)-Math.floor(ms/60000)*60000)/60000)}catch(e){return null}};
+const off=(i,ms)=>{const std=Math.round(C[i][1]*60);if(!dst)return std;const o=tzOff(C[i][2],ms);return o==null?std:o};
+// Eingaben -> UTC-Zeitpunkt
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+$('dat').value=today();
+const wall=()=>{const [y,m,d]=($('dat').value||today()).split('-').map(Number),[h,mi]=($('tim').value||'12:00').split(':').map(Number);return Date.UTC(y,m-1,d,h,mi)};
+const utc=()=>{const w=wall();let u=w-off(org,w)*60000;u=w-off(org,u)*60000;return u};
+const setFromUtc=u=>{const d=new Date(u+off(org,u)*60000);$('dat').value=d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)+'-'+pad(d.getUTCDate());$('tim').value=hm(d);draw()};
+$('org').innerHTML=C.map((c,i)=>'<option value="'+i+'">'+c[0]+'</option>').join('');$('org').value=org;
+// Karte
+const NS='http://www.w3.org/2000/svg',svg=$('map');
+const X=lon=>lon+180,Y=lat=>90-lat;
+const base=()=>{let g='<rect x="0" y="0" width="360" height="180" fill="#2a6f8f"/>';
+ for(let z=-12;z<=12;z++){const x0=Math.max(0,X(z*15-7.5)),x1=Math.min(360,X(z*15+7.5));if(z%2===0)g+='<rect x="'+x0+'" y="0" width="'+(x1-x0)+'" height="180" fill="#fff" opacity=".06"/>'}
+ g+='<path d="'+LAND+'" fill="#8fb98a" stroke="#5f8a5c" stroke-width=".25"/>';
+ for(let z=-12;z<=12;z++){const x=X(z*15+7.5);if(z<12)g+='<line x1="'+x+'" x2="'+x+'" y1="0" y2="180" stroke="#fff" stroke-opacity=".35" stroke-width=".3" stroke-dasharray="1.5 1.5"/>'}
+ g+='<line x1="0" x2="360" y1="90" y2="90" stroke="#fff" stroke-opacity=".4" stroke-width=".3"/>';
+ return g};
+const BASE=base();
+const night=u=>{const d=new Date(u),doy=(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())-Date.UTC(d.getUTCFullYear(),0,0))/864e5;
+ let dec=-23.44*Math.cos(2*Math.PI/365*(doy+10));if(Math.abs(dec)<.3)dec=dec<0?-.3:.3;
+ const hrs=d.getUTCHours()+d.getUTCMinutes()/60,sl=-(hrs-12)*15,r=Math.PI/180;let p='';
+ for(let lon=-180;lon<=180;lon+=2){const lat=Math.atan(-Math.cos((lon-sl)*r)/Math.tan(dec*r))/r;p+=(lon===-180?'M':'L')+X(lon)+' '+Y(lat).toFixed(2)}
+ const edge=dec>0?180:0;p+='L360 '+edge+'L0 '+edge+'Z';
+ let sx=X(((sl+540)%360)-180);return {p,sx,sy:Y(dec)}};
+const draw=()=>{
+ const u=utc();let g=BASE;const n=night(u);
+ g+='<path d="'+n.p+'" fill="#0a1622" opacity=".55"/>';
+ g+='<circle cx="'+n.sx+'" cy="'+n.sy+'" r="3.2" fill="#ffd36b" stroke="#fff" stroke-width=".6"/>';
+ // Zonenleiste oben
+ g+='<rect x="0" y="-14" width="360" height="14" fill="#0f2430"/>';
+ for(let z=-12;z<=12;z++){const c=X(z*15),x0=Math.max(0,c-7.5),x1=Math.min(360,c+7.5),w=x1-x0,cx=x0+w/2,h=new Date(u+z*36e5).getUTCHours();
+  const isO=!dst&&Math.round(C[org][1])===z;
+  if(isO)g+='<rect x="'+x0+'" y="-14" width="'+w+'" height="14" fill="#ff6b4a"/>';
+  if(w>9){g+='<text x="'+cx+'" y="-8" text-anchor="middle" font-size="4.2" fill="'+(isO?'#151816':'#9fb6c2')+'" font-family="Inter">'+(z>0?'+':z<0?'−':'±')+Math.abs(z)+'</text>';
+  g+='<text x="'+cx+'" y="-2" text-anchor="middle" font-size="4.6" font-weight="600" fill="'+(isO?'#151816':'#fff')+'" font-family="Archivo">'+h+' h</text>'}}
+ // Städte
+ C.forEach((c,i)=>{const x=X(c[3]),y=Y(c[4]),o=i===org,t=i===tgt;
+  g+='<g data-i="'+i+'"><circle cx="'+x+'" cy="'+y+'" r="6" fill="transparent"/><circle cx="'+x+'" cy="'+y+'" r="'+(o||t?2.4:1.6)+'" fill="'+(o?'#ff6b4a':t?'#6fd0ff':'#fff')+'" stroke="#0f2430" stroke-width=".5"/></g>'});
+ [org,tgt].forEach(i=>{const c=C[i],x=X(c[3]),y=Y(c[4]),d=new Date(u+off(i,u)*60000),txt=c[0]+' '+hm(d),w=txt.length*2.45+5,left=x>300,bx=left?x-w-3:x+3;
+  g+='<g pointer-events="none"><rect x="'+bx+'" y="'+(y-4.6)+'" width="'+w+'" height="7.4" rx="1.5" fill="'+(i===org?'#ff6b4a':'#6fd0ff')+'"/><text x="'+(bx+2.5)+'" y="'+(y+.9)+'" font-size="4.3" font-weight="600" fill="#151816" font-family="Inter">'+txt+'</text></g>'});
+ svg.innerHTML=g;
+ // Tabelle
+ const oO=off(org,u);
+ $('tb').innerHTML=C.map((c,i)=>{const o=off(i,u),d=new Date(u+o*60000),od=new Date(u+oO*60000),dd=Math.round((Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())-Date.UTC(od.getUTCFullYear(),od.getUTCMonth(),od.getUTCDate()))/864e5);
+  const s=dst&&o!==Math.round(c[1]*60)?' <span class="tag">Sommerzeit</span>':'';
+  return '<tr data-i="'+i+'" class="'+(i===org?'org':i===tgt?'tgt':'')+'"><td>'+c[0]+'</td><td class="t">'+hm(d)+(dd?' <span class="tag">'+(dd>0?'+':'−')+Math.abs(dd)+' Tag</span>':'')+'</td><td>'+fDiff(o-oO)+'</td><td>'+fOff(o)+s+'</td></tr>'}).join('');
+ // Rechenweg
+ const oT=off(tgt,u),dO=new Date(u+oO*60000),dT=new Date(u+oT*60000),df=oT-oO,day=Math.round((Date.UTC(dT.getUTCFullYear(),dT.getUTCMonth(),dT.getUTCDate())-Date.UTC(dO.getUTCFullYear(),dO.getUTCMonth(),dO.getUTCDate()))/864e5);
+ const dir=C[tgt][3]>C[org][3]?'östlich':'westlich',more=df>0?'später':'früher';
+ $('steps').innerHTML='<div class="big">'+C[org][0]+' <span>'+hm(dO)+'</span><br>'+C[tgt][0]+' <span style="color:var(--blue)">'+hm(dT)+'</span></div>'+
+ '<ol><li>'+C[org][0]+' liegt in der Zone '+fOff(oO)+', '+C[tgt][0]+' in der Zone '+fOff(oT)+'.</li>'+
+ (df?'<li>Unterschied: '+fDiff(df)+'. '+C[tgt][0]+' liegt '+dir+', dort ist es '+Math.abs(df)/60+' Stunden '+more+'.</li><li>'+hm(dO)+' '+(df>0?'+':'−')+' '+(Math.abs(df)/60).toLocaleString('de-DE')+' h = '+hm(dT)+(day?' am '+(day>0?'nächsten':'vorherigen')+' Tag':'')+'.</li>':'<li>Beide Orte haben dieselbe Uhrzeit.</li>')+
+ '<li>In '+C[tgt][0]+' ist '+WTL[dT.getUTCDay()]+', '+dT.getUTCDate()+'.'+(dT.getUTCMonth()+1)+'.'+dT.getUTCFullYear()+'.</li></ol>'+
+ '<p class="note">Andere Stadt auf der Karte oder in der Tabelle antippen.</p>';
+};
+const pick=i=>{if(i===org)return;tgt=i;draw()};
+svg.addEventListener('click',e=>{const g=e.target.closest('g[data-i]');g&&pick(+g.dataset.i)});
+$('tb').addEventListener('click',e=>{const r=e.target.closest('tr');r&&pick(+r.dataset.i)});
+$('org').addEventListener('change',()=>{const u=utc();org=+$('org').value;if(tgt===org)tgt=org===20?10:20;setFromUtc(u)});
+['dat','tim'].forEach(id=>$(id).addEventListener('input',draw));
+$('m1').addEventListener('click',()=>setFromUtc(utc()-36e5));$('p1').addEventListener('click',()=>setFromUtc(utc()+36e5));
+$('now').addEventListener('click',()=>setFromUtc(Date.now()));
+const mode=d=>{const u=utc();dst=d;$('mStd').setAttribute('aria-pressed',!d);$('mDst').setAttribute('aria-pressed',d);setFromUtc(u)};
+$('mStd').addEventListener('click',()=>mode(false));$('mDst').addEventListener('click',()=>mode(true));
+draw();
+}
+</script>
+</body>
+</html>

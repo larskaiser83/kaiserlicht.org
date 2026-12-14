@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Geo-Tools – kaiserlicht</title>
+<meta name="claude:search" content="Übersicht interaktiver Geografie-Werkzeuge für den Unterricht: Gradnetz am Globus, Gradnetz-Trainer, Zeitzonenrechner, 3D-Blockbild der USA, Maßstabsrechner und Klimadiagramm. Jedes Tool mit Vorschaubild, Titel und kurzer Beschreibung, läuft im Browser ohne Anmeldung. Unterrichtsmaterial, Erdkunde-Simulationen.">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="nav"><div class="wrap"><a class="logo" href="../index.html">kaiser<span>licht</span></a>
+<ul><li><a href="../index.html#galerie">Fotos</a></li><li><a href="index.html" aria-current="page">Geo-Tools</a></li><li><a href="../index.html#ueber">Über mich</a></li></ul></div></header>
+
+<section class="ghead"><div class="wrap">
+<h1>Geo-Tools</h1>
+<p>Simulationen und Übungen für den Geografieunterricht. Sie laufen direkt im Browser – ohne Anmeldung, ohne Installation, auf Beamer, Tablet und Handy. Eingaben bleiben auf dem Gerät.</p>
+</div></section>
+
+<style>
+.list{padding:clamp(32px,5vw,64px) 0 clamp(48px,7vw,90px)}
+.it{display:grid;grid-template-columns:minmax(0,280px) minmax(0,1fr);gap:clamp(18px,3vw,36px);align-items:center;padding:22px 0;border-bottom:2px solid var(--line);text-decoration:none}
+.it:first-child{padding-top:0}
+@media(max-width:640px){.it{grid-template-columns:minmax(0,1fr)}}
+.it svg{display:block;width:100%;height:auto;border-radius:14px;transition:transform .2s}
+.it:hover svg{transform:scale(1.02)}
+.it h2{font-size:clamp(23px,3vw,30px);margin-bottom:6px}
+.it p{margin:0;color:var(--soft);max-width:44em}
+.it .meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.tag{font-size:13px;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--pale);color:var(--soft)}
+.it .go{color:var(--acc);font-weight:600;margin-top:10px;display:inline-block}
+.use{background:var(--pale);border-radius:16px;padding:20px;margin-top:32px;font-size:15px;color:var(--soft)}
+</style>
+<main class="list"><div class="wrap" id="list"></div>
+<div class="wrap"><p class="use">Alle Tools dürfen frei im Unterricht genutzt werden. Erstellt mit Unterstützung von KI (Claude). Hinweise auf Fehler nehme ich gern per E-Mail an kontakt@kaiserlicht.org entgegen.</p></div>
+</main>
+
+<footer class="foot"><div class="wrap"><span>© 2026 Lars Kaiser</span><nav><a href="../impressum.html">Impressum</a><a href="../datenschutz.html">Datenschutz</a></nav></div></footer>
+
+<script>
+{
+const T=[
+['globus.html','Gradnetz am Globus','Auf einer drehbaren Erde entsteht das Gradnetz Schritt für Schritt: Äquator, Nullmeridian, Wende- und Polarkreise, Breiten- und Längenkreise, Datumsgrenze. Halbkugeln und Beleuchtungszonen lassen sich einfärben, ein Quiz übt das Finden von Koordinaten und Städten.',['ab Klasse 5','Globus','Quiz'],
+'<rect width="280" height="170" fill="#0f2430"/><circle cx="140" cy="85" r="70" fill="#2a6f8f"/><path d="M98 52c14-10 30-8 38 2s6 22-6 30-8 26-20 24-22-20-24-32 0-18 12-24zM150 40c16 0 30 10 34 22s-4 18-14 16-18 4-22-6-10-32 2-32z" fill="#8fb98a"/><ellipse cx="140" cy="85" rx="70" ry="12" fill="none" stroke="#ff6b4a" stroke-width="2.5"/><ellipse cx="140" cy="85" rx="14" ry="70" fill="none" stroke="#ff6b4a" stroke-width="2.5"/><ellipse cx="140" cy="60" rx="64" ry="10" fill="none" stroke="#ffd36b" stroke-width="1.6" stroke-dasharray="5 4"/><ellipse cx="140" cy="110" rx="64" ry="10" fill="none" stroke="#ffd36b" stroke-width="1.6" stroke-dasharray="5 4"/><ellipse cx="140" cy="85" rx="44" ry="70" fill="none" stroke="#fff" stroke-opacity=".5"/>'],
+['gradnetz.html','Gradnetz-Trainer','Die flache Weltkarte zum Üben: Punkte nach Koordinaten setzen, Koordinaten eines markierten Punkts ablesen oder frei erkunden. In 10°- oder 5°-Schritten, mit Punktestand und Hinweisen bei Fehlern.',['ab Klasse 5','Weltkarte','Übung'],
+'<rect width="280" height="170" fill="#2a6f8f"/><path d="M30 40h60l10 30-20 30-30-10zM120 30h50l20 40-30 50-20-30zM200 40h50l10 40-40 10z" fill="#8fb98a"/><g stroke="#fff" stroke-opacity=".45"><path d="M0 42h280M0 128h280M70 0v170M210 0v170"/></g><path d="M0 85h280M140 0v170" stroke="#ff6b4a" stroke-width="2.5"/><circle cx="210" cy="42" r="7" fill="#ffd36b" stroke="#0f2430" stroke-width="2"/>'],
+['zeitzonen.html','Zeitzonenrechner','Ort, Datum und Uhrzeit wählen: Eine Weltkarte mit Zeitzonenstreifen und Tag-Nacht-Grenze zeigt die Ortszeit von 23 Städten. Der Rechenweg wird Schritt für Schritt angezeigt – wahlweise mit Normalzeit wie im Atlas oder mit echter Sommerzeit.',['ab Klasse 7','Weltkarte','Rechner'],
+'<rect width="280" height="170" fill="#2a6f8f"/><g fill="#fff" opacity=".07"><rect x="0" width="23" height="170"/><rect x="47" width="23" height="170"/><rect x="93" width="23" height="170"/><rect x="140" width="23" height="170"/><rect x="187" width="23" height="170"/><rect x="233" width="23" height="170"/></g><path d="M30 50h55l8 30-20 30-28-10zM120 40h45l18 35-28 45-18-28zM195 50h50l8 35-36 10z" fill="#8fb98a"/><path d="M180 0c-20 40-20 130 0 170h100V0z" fill="#0a1622" opacity=".55"/><rect width="280" height="22" fill="#0f2430"/><rect x="140" width="23" height="22" fill="#ff6b4a"/><text x="151" y="15" text-anchor="middle" font-size="11" font-weight="700" fill="#151816" font-family="Archivo">12 h</text><circle cx="58" cy="30" r="0"/><circle cx="215" cy="18" r="0"/><circle cx="96" cy="140" r="9" fill="#ffd36b"/>'],
+['profil-usa.html','Blockbild USA entlang 39° N','Ein drehbares 3D-Geländemodell schneidet Nordamerika vom Pazifik bis zum Atlantik entlang 39° Nord. Eine geführte Tour stellt die Großlandschaften vor, die Überhöhung lässt sich einstellen. Für Klasse 9 entwickelt.',['Klasse 9','3D','Höhenprofil'],
+'<rect width="280" height="170" fill="#dfe6e2"/><path d="M20 120l30-50 20 25 15-40 25 45 20-10 30 15 40-5 40 10 20-15v65H20z" fill="#8a4b12" opacity=".85"/><path d="M20 120l30-50 20 25 15-40 25 45 20-10 30 15 40-5 40 10 20-15" fill="none" stroke="#1d2a2e" stroke-width="2"/><path d="M20 120l40-30h220l-20 30z" fill="#8fb98a" opacity=".6"/><path d="M20 140h240" stroke="#b0271b" stroke-width="2.5"/><text x="140" y="160" text-anchor="middle" font-size="11" font-family="Inter" fill="#1d2a2e">39° N</text>'],
+['massstab.html','Maßstabsrechner','Wie weit ist das in Wirklichkeit? Kartenstrecke in Kilometer umrechnen oder umgekehrt aus einer Entfernung die Strecke auf der Karte berechnen – mit gängigen Kartenmaßstäben und eigenem Maßstab.',['ab Klasse 5','Rechner'],
+'<rect width="280" height="170" fill="#f1f3f1"/><path d="M30 120l60-60 50 20 60-40 50 30" fill="none" stroke="#2f7fa0" stroke-width="3"/><g fill="#151816"><rect x="40" y="140" width="40" height="8"/><rect x="120" y="140" width="40" height="8"/></g><rect x="40" y="140" width="160" height="8" fill="none" stroke="#151816" stroke-width="1.5"/><text x="40" y="134" font-size="11" font-family="Inter" fill="#151816">0</text><text x="200" y="134" text-anchor="end" font-size="11" font-family="Inter" fill="#151816">40 km</text><text x="230" y="60" text-anchor="middle" font-size="16" font-weight="800" font-family="Archivo" fill="#ff6b4a">1 : 1 000 000</text>'],
+['klima.html','Klimadiagramm','Zwölf Monatswerte eintragen oder eine Beispielstation wählen – von Jena bis Manaus. Das Diagramm entsteht sofort, dazu Jahresmittel, Jahresniederschlag und die Zahl der humiden und ariden Monate.',['ab Klasse 7','Diagramm'],
+'<rect width="280" height="170" fill="#f1f3f1"/><g fill="#2f7fa0" opacity=".75">'+[50,42,55,55,80,88,96,80,62,50,55,55].map((h,i)=>'<rect x="'+(30+i*19)+'" y="'+(150-h)+'" width="13" height="'+h+'" rx="2"/>').join('')+'</g><polyline points="'+[0.5,1.5,5,9,13.5,16.5,18.5,18,14,9.5,4.5,1.5].map((t,i)=>(36+i*19)+','+(110-t*4)).join(' ')+'" fill="none" stroke="#e0553a" stroke-width="3"/>']
+];
+document.getElementById('list').innerHTML=T.map(t=>'<a class="it" href="'+t[0]+'"><svg viewBox="0 0 280 170" aria-hidden="true">'+t[4]+'</svg><div><h2>'+t[1]+'</h2><p>'+t[2]+'</p><div class="meta">'+t[3].map(x=>'<span class="tag">'+x+'</span>').join('')+'</div><span class="go">Öffnen →</span></div></a>').join('');
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+@font-face{font-family:Archivo;font-weight:600;font-display:swap;src:url(fonts/archivo-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:Archivo;font-weight:800;font-display:swap;src:url(fonts/archivo-latin-800-normal.woff2) format("woff2")}
+@font-face{font-family:Inter;font-weight:400;font-display:swap;src:url(fonts/inter-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Inter;font-weight:600;font-display:swap;src:url(fonts/inter-latin-600-normal.woff2) format("woff2")}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1110);--ink:light-dark(#151816,#eceeea);--soft:light-dark(#555c58,#a3aba6);--pale:light-dark(#f1f3f1,#181c1a);--line:light-dark(#d6dbd8,#2c322f);--field:light-dark(#fff,#0b0d0c);--acc:#ff6b4a;--deep:#121715;--green:light-dark(#1f4d3a,#173d2e);--blue:#2f7fa0}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;line-height:1.05;margin:0;font-weight:800}
+h1{font-size:clamp(40px,7vw,84px);letter-spacing:-.02em}
+h2{font-size:clamp(30px,4.5vw,46px)}
+h3{font-size:clamp(21px,2.6vw,26px)}
+a{color:inherit;text-underline-offset:4px;text-decoration-color:var(--acc);text-decoration-thickness:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
+.lead{font-size:clamp(17px,2vw,20px);color:var(--soft);max-width:40em;margin:14px 0 0}
+input,select,button{font:inherit;font-size:16px}
+input,select{min-height:44px;padding:8px 12px;border:2px solid var(--line);border-radius:10px;background:var(--field);color:var(--ink);width:100%}
+button,.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border:0;border-radius:999px;background:var(--ink);color:var(--bg);font-weight:600;cursor:pointer;text-decoration:none}
+button.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+button[aria-pressed=true]{background:var(--acc);color:#151816;border-color:var(--acc)}
+.btn.acc{background:var(--acc);color:#151816}
+input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+label{display:block;font-size:14px;font-weight:600;color:var(--soft);margin-bottom:4px}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+/* Navigation */
+.nav{position:sticky;top:0;z-index:20;background:var(--deep);color:#eceeea}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px;flex-wrap:wrap}
+.logo{font-family:Archivo;font-weight:800;font-size:20px;text-decoration:none;letter-spacing:-.01em}
+.logo span{color:var(--acc)}
+.nav ul{display:flex;gap:2px;list-style:none;margin:0;padding:0;flex-wrap:wrap}
+.nav ul a{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;text-decoration:none;font-weight:600;border-radius:8px}
+.nav ul a:hover,.nav ul a[aria-current=page]{background:rgba(255,255,255,.12)}
+/* Footer */
+.foot{background:var(--deep);color:#a3aba6;padding:40px 0;font-size:14px}
+.foot .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.foot a{color:#eceeea}
+.foot nav{display:flex;gap:18px;flex-wrap:wrap}
+/* Geo-Tool-Seiten */
+.ghead{background:var(--green);color:#fff;padding:clamp(36px,6vw,72px) 0 clamp(28px,4vw,44px)}
+.ghead p{color:#cfe2d8;max-width:42em;margin:12px 0 0;font-size:clamp(17px,2vw,19px)}
+.crumb{font-size:14px;color:#cfe2d8;margin-bottom:14px;display:block}
+.tool{padding:clamp(28px,5vw,56px) 0 clamp(48px,7vw,90px)}
+.panel{background:var(--pale);border-radius:20px;padding:clamp(18px,3vw,32px)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.f3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:14px;align-items:end}
+.res{font-family:Archivo;font-weight:800;font-size:clamp(26px,4vw,40px);color:var(--green)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .res{color:#8fd0b0}}
+:root[data-theme=dark] .res{color:#8fd0b0}
+.res small{display:block;font-family:Inter;font-weight:400;font-size:15px;color:var(--soft);margin-top:4px}
+.note{font-size:13px;color:var(--soft)}
+.ok{color:#2a9d6a;font-weight:600}.no{color:#e0553a;font-weight:600}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}

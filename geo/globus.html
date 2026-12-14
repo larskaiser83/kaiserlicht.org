@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gradnetz am Globus – kaiserlicht</title>
+<meta name="claude:search" content="Drehbarer Globus für den Geografieunterricht, auf dem das Gradnetz Schritt für Schritt entsteht: Äquator, Nullmeridian, Wende- und Polarkreise, Breiten- und Längenkreise, Datumsgrenze. Halbkugeln und Beleuchtungszonen lassen sich einfärben, ein Quiz übt das Finden von Koordinaten. Interaktiver Erdglobus, Koordinatensystem der Erde.">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="nav"><div class="wrap"><a class="logo" href="../index.html">kaiser<span>licht</span></a>
+<ul><li><a href="../index.html#galerie">Fotos</a></li><li><a href="index.html" aria-current="page">Geo-Tools</a></li><li><a href="../index.html#ueber">Über mich</a></li></ul></div></header>
+
+<section class="ghead"><div class="wrap">
+<a class="crumb" href="index.html">← Alle Geo-Tools</a>
+<h1>Gradnetz am Globus</h1>
+<p>Das Gradnetz entsteht Linie für Linie auf einer drehbaren Erde. Ziehen dreht den Globus, die Schritte rechts erklären jede Linie.</p>
+</div></section>
+
+<style>
+.lay{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:900px){.lay{grid-template-columns:minmax(0,1fr)}}
+.gwrap{background:radial-gradient(circle at 50% 45%,#16334a,#0b1620 70%);border-radius:20px;padding:12px;position:relative}
+#globe{display:block;width:100%;height:auto;touch-action:none;cursor:grab;user-select:none}
+#globe.drag{cursor:grabbing}
+.gbar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:8px 0 4px}
+.gbar button{background:rgba(255,255,255,.12);color:#fff;border:2px solid rgba(255,255,255,.3)}
+.gbar button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#151816}
+.side{display:grid;gap:16px}
+.card{background:var(--field);border-radius:16px;padding:20px}
+.stepno{font-size:14px;color:var(--soft);font-weight:600}
+.card h2{font-size:clamp(24px,3vw,30px);margin:6px 0 8px}
+.card p{margin:0 0 10px}
+.dots{display:flex;gap:6px;margin:12px 0}
+.dots button{min-height:24px;width:24px;padding:0;border-radius:50%;background:var(--line)}
+.dots button[aria-current=true]{background:var(--acc)}
+.chk{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:4px 12px}
+.chk label{display:flex;align-items:center;gap:8px;min-height:36px;margin:0;color:var(--ink);font-weight:400;font-size:15px;cursor:pointer}
+.chk input{width:20px;height:20px;min-height:0;accent-color:var(--acc)}
+.sw{display:inline-block;width:18px;height:4px;border-radius:2px}
+.coord{font-family:Archivo;font-weight:800;font-size:clamp(26px,3.6vw,34px);margin:4px 0 10px}
+.fb{min-height:2.8em;margin:10px 0}
+.score{font-size:14px;color:var(--soft)}
+details.card summary{cursor:pointer;font-weight:600;min-height:28px}
+</style>
+<main class="tool"><div class="wrap lay">
+<div>
+<div class="gwrap">
+<svg id="globe" viewBox="0 0 600 600" role="img" aria-label="Drehbarer Globus mit Gradnetz"></svg>
+<div class="gbar">
+<button type="button" id="spin" aria-pressed="false">Drehen</button>
+<button type="button" id="goEu">Europa</button>
+<button type="button" id="goAf">Afrika</button>
+<button type="button" id="goAm">Amerika</button>
+<button type="button" id="goAs">Asien</button>
+<button type="button" id="goNP">Nordpol</button>
+</div>
+</div>
+<p class="note">Ziehen dreht den Globus, Pfeiltasten auch (Globus vorher anklicken). Landflächen: Natural Earth.</p>
+</div>
+
+<div class="side">
+<section class="card" aria-live="polite">
+<div class="stepno" id="stepno"></div>
+<h2 id="stepH"></h2>
+<p id="stepT"></p>
+<div class="dots" id="dots" role="group" aria-label="Schritte"></div>
+<div class="row"><button type="button" class="ghost" id="prev">Zurück</button><button type="button" id="next">Weiter</button></div>
+</section>
+
+<section class="card">
+<h3 style="margin-bottom:10px">Linien und Flächen</h3>
+<div class="chk" id="chk"></div>
+<label for="zone" style="margin-top:12px">Einfärben</label>
+<select id="zone"><option value="">Nichts</option><option value="ns">Nord- und Südhalbkugel</option><option value="ow">West- und Osthalbkugel</option><option value="bz">Beleuchtungszonen</option></select>
+<p class="note" id="zoneNote"></p>
+</section>
+
+<section class="card">
+<h3>Quiz: Finde den Ort</h3>
+<div class="row" style="margin:10px 0" role="group" aria-label="Quizart"><button type="button" class="ghost" id="qC" aria-pressed="true">Koordinaten</button><button type="button" class="ghost" id="qS" aria-pressed="false">Städte</button></div>
+<div id="qBox"></div>
+<div class="fb" id="qFb"></div>
+<div class="row"><button type="button" class="ghost" id="qNew">Neue Aufgabe</button><span class="score" id="qScore"></span></div>
+</section>
+</div>
+</div></main>
+
+<footer class="foot"><div class="wrap"><span>© 2026 Lars Kaiser</span><nav><a href="../impressum.html">Impressum</a><a href="../datenschutz.html">Datenschutz</a></nav></div></footer>
+
+<script src="lib/d3-array.min.js"></script>
+<script src="lib/d3-geo.min.js"></script>
+<script src="land-geo.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id),svg=$('globe'),R=270,C=300;
+const proj=d3.geoOrthographic().scale(R).translate([C,C]).clipAngle(90).precision(.3).rotate([-12,-30,0]);
+const path=d3.geoPath(proj);
+const par=lat=>({type:'LineString',coordinates:d3.range(-180,180.01,2).map(l=>[l,lat])});
+const mer=lon=>({type:'LineString',coordinates:d3.range(-90,90.01,2).map(b=>[lon,b])});
+const band=(a,b)=>{let ring=[...d3.range(-180,180.01,3).map(l=>[l,a]),...d3.range(180,-180.01,-3).map(l=>[l,b])];let p={type:'Polygon',coordinates:[ring]};if(d3.geoArea(p)>2*Math.PI)p.coordinates=[ring.reverse()];return p};
+const cap=(lon,lat)=>d3.geoCircle().center([lon,lat]).radius(90)();
+const WK=23.44,PK=66.56;
+// Liniengruppen
+const G=[
+ {id:'aeq',name:'Äquator',col:'#ff6b4a',w:2.6,geo:[par(0)],lab:[[0,'0°',true]]},
+ {id:'nm',name:'Nullmeridian',col:'#ff6b4a',w:2.6,geo:[mer(0)],lab:[[0,'0°',false]]},
+ {id:'wk',name:'Wendekreise',col:'#ffd36b',w:2,dash:'8 5',geo:[par(WK),par(-WK)],lab:[[WK,'23,4° N',true],[-WK,'23,4° S',true]]},
+ {id:'pk',name:'Polarkreise',col:'#8fd6ff',w:2,dash:'8 5',geo:[par(PK),par(-PK)],lab:[[PK,'66,6° N',true],[-PK,'66,6° S',true]]},
+ {id:'bk',name:'Breitenkreise (10°)',col:'#ffffff',w:.9,op:.55,geo:d3.range(-80,81,10).filter(x=>x).map(par),lab:[30,60,-30,-60].map(x=>[x,Math.abs(x)+'° '+(x>0?'N':'S'),true])},
+ {id:'lk',name:'Längenhalbkreise (15°)',col:'#ffffff',w:.9,op:.55,geo:d3.range(-165,180,15).filter(x=>x&&x!==180).map(mer),lab:[30,60,90,-30,-60,-90].map(x=>[x,Math.abs(x)+'° '+(x>0?'O':'W'),false])},
+ {id:'dg',name:'Datumsgrenze (180°)',col:'#c99bff',w:2,dash:'3 4',geo:[mer(180)],lab:[[180,'180°',false]]}
+];
+const on={};G.forEach(g=>on[g.id]=false);
+const STEPS=[
+ ['Die Erde als Kugel','Ohne Linien ist es schwer, einen Ort genau zu beschreiben. Das Gradnetz gibt jedem Punkt eine Adresse – so wie Straße und Hausnummer.',[]],
+ ['Der Äquator','Der Äquator ist der längste Breitenkreis (rund 40 000 km). Er teilt die Erde in Nord- und Südhalbkugel und hat die Breite 0°.',['aeq']],
+ ['Der Nullmeridian','Der Nullmeridian verläuft von Pol zu Pol durch Greenwich bei London. Er hat die Länge 0° und teilt die Erde in West- und Osthalbkugel.',['aeq','nm']],
+ ['Die Wendekreise','Bei 23,4° N und 23,4° S liegen die Wendekreise. Bis hierhin steht die Sonne einmal im Jahr mittags senkrecht – am Wendekreis des Krebses im Juni, am Wendekreis des Steinbocks im Dezember.',['aeq','nm','wk']],
+ ['Die Polarkreise','Bei 66,6° N und S liegen die Polarkreise. Jenseits davon gibt es Polartag (die Sonne geht nicht unter) und Polarnacht (sie geht nicht auf).',['aeq','nm','wk','pk']],
+ ['Breitenkreise','Breitenkreise liegen parallel zum Äquator. Man zählt von 0° bis 90° nach Norden (N) oder Süden (S). Zu den Polen hin werden sie immer kürzer.',['aeq','nm','wk','pk','bk']],
+ ['Längenhalbkreise','Längenhalbkreise (Meridiane) laufen von Pol zu Pol und sind alle gleich lang. Man zählt von 0° bis 180° nach Osten (O) oder Westen (W). 15° Länge entsprechen einer Stunde Zeitunterschied.',['aeq','nm','wk','pk','bk','lk']],
+ ['Die Datumsgrenze','Gegenüber vom Nullmeridian liegt der 180. Längengrad. An ihm orientiert sich die Datumsgrenze: Wer sie nach Westen überquert, springt einen Tag vor. (Die echte Grenze weicht an Inseln davon ab.)',['aeq','nm','wk','pk','bk','lk','dg']],
+ ['Das fertige Gradnetz','Jeder Ort hat nun eine Adresse: erst die Breite, dann die Länge. Jena liegt bei etwa 51° N / 12° O – der orange Punkt.',['aeq','nm','wk','pk','bk','lk','dg']]
+];
+let step=0;
+const ZN={ns:'Nordhalbkugel orange, Südhalbkugel blau – getrennt durch den Äquator.',ow:'Osthalbkugel orange, Westhalbkugel blau – getrennt durch Nullmeridian und 180. Längengrad.',bz:'Tropen (gelb) zwischen den Wendekreisen, gemäßigte Zonen (grün) bis zu den Polarkreisen, Polarzonen (blau) – eingeteilt nach dem Einfallswinkel der Sonne.'};
+const ZF={ns:[[cap(0,90),'#ff6b4a'],[cap(0,-90),'#3d8fd6']],ow:[[cap(90,0),'#ff6b4a'],[cap(-90,0),'#3d8fd6']],bz:[[band(-WK,WK),'#ffcc33'],[band(WK,PK),'#4caf6a'],[band(-PK,-WK),'#4caf6a'],[band(PK,90),'#7fc8ff'],[band(-90,-PK),'#7fc8ff']]};
+const CITIES=[['Jena',12.4,50.9],['Kairo',31.2,30],['New York',-74,40.7],['Rio de Janeiro',-43.2,-22.9],['Tokio',139.7,35.7],['Sydney',151.2,-33.9],['Kapstadt',18.4,-33.9],['Moskau',37.6,55.8],['Mumbai',72.9,19.1],['Mexiko-Stadt',-99.1,19.4],['Nairobi',36.8,-1.3],['Peking',116.4,39.9],['Reykjavík',-21.9,64.1],['Buenos Aires',-58.4,-34.6],['Los Angeles',-118.2,34.1],['Singapur',103.8,1.4]];
+let quiz={mode:'c',t:null,done:false,ok:0,n:0},mark=null,showCities=false;
+const fLat=v=>Math.abs(Math.round(v))+'° '+(v>=.5?'N':v<=-.5?'S':''),fLon=v=>Math.abs(Math.round(v))+'° '+(v>=.5?'O':v<=-.5?'W':'');
+const fmt=(lon,lat)=>(fLat(lat)+' / '+fLon(lon)).replace(/ \//,' /').replace(/°  /g,'° ');
+const vis=p=>{const r=proj.rotate();return d3.geoDistance(p,[-r[0],-r[1]])<Math.PI/2-.05};
+const draw=()=>{
+ const z=$('zone').value;let g='<defs><radialGradient id="sh" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></radialGradient></defs>';
+ g+='<circle cx="'+C+'" cy="'+C+'" r="'+R+'" fill="#2a6f8f"/>';
+ g+='<path d="'+(path(LANDGEO)||'')+'" fill="#8fb98a" stroke="#5f8a5c" stroke-width=".6"/>';
+ if(z)ZF[z].forEach(([f,c])=>{const d=path(f);if(d)g+='<path d="'+d+'" fill="'+c+'" opacity=".38"/>'});
+ G.forEach(L=>{if(!on[L.id])return;L.geo.forEach(o=>{const d=path(o);if(d)g+='<path d="'+d+'" fill="none" stroke="'+L.col+'" stroke-width="'+L.w+'" stroke-opacity="'+(L.op||1)+'"'+(L.dash?' stroke-dasharray="'+L.dash+'"':'')+' stroke-linecap="round"/>'})});
+ // Beschriftungen: Breiten am mittleren sichtbaren Meridian, Längen am Äquator
+ const r=proj.rotate(),cl=-r[0],cb=Math.max(-60,Math.min(60,-r[1]));
+ G.forEach(L=>{if(!on[L.id])return;L.lab.forEach(([v,t,isLat])=>{const p=isLat?[cl+18,v]:[v,cb>40||cb<-40?cb*.5:Math.max(-15,Math.min(15,cb))+4];if(!vis(p))return;const [x,y]=proj(p);g+='<text x="'+x+'" y="'+y+'" font-size="15" font-weight="600" font-family="Inter" fill="'+L.col+'" stroke="#0b1620" stroke-width="3" paint-order="stroke" text-anchor="middle" dominant-baseline="middle">'+t+'</text>'})});
+ if(step===STEPS.length-1){const p=[12.4,50.9];if(vis(p)){const [x,y]=proj(p);g+='<circle cx="'+x+'" cy="'+y+'" r="7" fill="#ff6b4a" stroke="#fff" stroke-width="2"/><text x="'+(x+12)+'" y="'+(y-10)+'" font-size="16" font-weight="600" fill="#fff" stroke="#0b1620" stroke-width="3" paint-order="stroke">Jena</text>'}}
+ if(quiz.done&&quiz.t){const p=quiz.t.p;if(vis(p)){const [x,y]=proj(p);g+='<circle cx="'+x+'" cy="'+y+'" r="8" fill="#ffd36b" stroke="#0b1620" stroke-width="2"/>'}}
+ if(mark&&vis(mark)){const [x,y]=proj(mark);g+='<circle cx="'+x+'" cy="'+y+'" r="7" fill="#fff" stroke="#0b1620" stroke-width="2"/>';if(quiz.done&&quiz.t&&vis(quiz.t.p)){const l=path({type:'LineString',coordinates:[mark,quiz.t.p]});if(l)g+='<path d="'+l+'" fill="none" stroke="#fff" stroke-width="1.5" stroke-dasharray="4 4"/>'}}
+ g+='<circle cx="'+C+'" cy="'+C+'" r="'+R+'" fill="url(#sh)" pointer-events="none"/><circle cx="'+C+'" cy="'+C+'" r="'+R+'" fill="none" stroke="#9fd0e8" stroke-opacity=".5" stroke-width="1.5"/>';
+ svg.innerHTML=g};
+// Schritte
+$('dots').innerHTML=STEPS.map((s,i)=>'<button type="button" aria-label="Schritt '+(i+1)+': '+s[0]+'"></button>').join('');
+$('chk').innerHTML=G.map(L=>'<label><input type="checkbox" data-id="'+L.id+'"><span class="sw" style="background:'+L.col+'"></span>'+L.name+'</label>').join('');
+const syncChk=()=>[...$('chk').querySelectorAll('input')].forEach(c=>c.checked=on[c.dataset.id]);
+const go=i=>{step=Math.max(0,Math.min(STEPS.length-1,i));const s=STEPS[step];G.forEach(L=>on[L.id]=s[2].includes(L.id));
+ $('stepno').textContent='Schritt '+(step+1)+' von '+STEPS.length;$('stepH').textContent=s[0];$('stepT').textContent=s[1];
+ [...$('dots').children].forEach((b,j)=>b.setAttribute('aria-current',j===step));$('prev').disabled=step===0;$('next').textContent=step===STEPS.length-1?'Von vorn':'Weiter';
+ if(step===2)turn([0,-20]);if(step===7)turn([180,-20]);if(step===8)turn([12,-35]);
+ syncChk();draw()};
+$('dots').addEventListener('click',e=>{const b=e.target.closest('button');b&&go([...$('dots').children].indexOf(b))});
+$('prev').addEventListener('click',()=>go(step-1));$('next').addEventListener('click',()=>go(step===STEPS.length-1?0:step+1));
+$('chk').addEventListener('change',e=>{on[e.target.dataset.id]=e.target.checked;draw()});
+$('zone').addEventListener('change',()=>{$('zoneNote').textContent=ZN[$('zone').value]||'';draw()});
+// Drehen
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let anim=null;
+const turn=([lon,lat])=>{const from=proj.rotate(),to=[-lon,lat,0];if(reduce){proj.rotate(to);draw();return}
+ const it=d3.geoInterpolate([-from[0],-from[1]],[lon,-lat]),t0=performance.now();cancelAnimationFrame(anim);
+ const f=t=>{const k=Math.min(1,(t-t0)/700),e=k<.5?2*k*k:1-((-2*k+2)**2)/2,p=it(e);proj.rotate([-p[0],-p[1],0]);draw();if(k<1)anim=requestAnimationFrame(f)};anim=requestAnimationFrame(f)};
+let spin=false,last=0;
+const loop=t=>{if(!spin)return;const dt=last?t-last:16;last=t;const r=proj.rotate();proj.rotate([r[0]+dt*.012,r[1],0]);draw();requestAnimationFrame(loop)};
+$('spin').addEventListener('click',()=>{spin=!spin;$('spin').setAttribute('aria-pressed',spin);last=0;if(spin)requestAnimationFrame(loop)});
+[['goEu',[15,-48]],['goAf',[20,-5]],['goAm',[-80,-15]],['goAs',[95,-35]],['goNP',[0,-90]]].forEach(([id,p])=>$(id).addEventListener('click',()=>turn([p[0],-p[1]])));
+let drag=null,moved=false;
+const sp=e=>{const b=svg.getBoundingClientRect();return [(e.clientX-b.left)*600/b.width,(e.clientY-b.top)*600/b.height]};
+svg.addEventListener('pointerdown',e=>{drag={p:sp(e),r:proj.rotate()};moved=false;svg.setPointerCapture(e.pointerId);svg.classList.add('drag')});
+svg.addEventListener('pointermove',e=>{if(!drag)return;const p=sp(e),dx=p[0]-drag.p[0],dy=p[1]-drag.p[1];if(Math.hypot(dx,dy)>4)moved=true;if(!moved)return;const k=.3;proj.rotate([drag.r[0]+dx*k,Math.max(-90,Math.min(90,drag.r[1]-dy*k)),0]);draw()});
+svg.addEventListener('pointerup',e=>{svg.classList.remove('drag');const wasDrag=moved;drag=null;if(!wasDrag)tap(sp(e))});
+svg.tabIndex=0;svg.addEventListener('keydown',e=>{const r=proj.rotate(),m={ArrowLeft:[10,0],ArrowRight:[-10,0],ArrowUp:[0,-10],ArrowDown:[0,10]}[e.key];if(!m)return;e.preventDefault();proj.rotate([r[0]+m[0],Math.max(-90,Math.min(90,r[1]+m[1])),0]);draw()});
+// Quiz
+const rnd=(a,b,s)=>Math.round((a+Math.random()*(b-a))/s)*s;
+const newQ=()=>{quiz.done=false;mark=null;$('qFb').textContent='';
+ if(quiz.mode==='c'){const p=[rnd(-165,165,15),rnd(-60,60,10)];quiz.t={p,label:fmt(p[0],p[1])};$('qBox').innerHTML='<p style="margin:0">Tippe auf den Globus bei</p><div class="coord">'+quiz.t.label+'</div>'}
+ else{const c=CITIES[Math.floor(Math.random()*CITIES.length)];quiz.t={p:[c[1],c[2]],label:c[0]};$('qBox').innerHTML='<p style="margin:0">Wo liegt</p><div class="coord">'+c[0]+'?</div>'}
+ score();draw()};
+const score=()=>$('qScore').textContent=quiz.n?quiz.ok+' von '+quiz.n+' richtig':'';
+const tap=pt=>{const ll=proj.invert(pt);if(!ll||Math.hypot(pt[0]-C,pt[1]-C)>R||quiz.done)return;mark=ll;
+ const d=d3.geoDistance(ll,quiz.t.p),km=Math.round(d*6371/10)*10,good=quiz.mode==='c'?d*180/Math.PI<=7:km<=800;
+ quiz.done=true;quiz.n++;if(good)quiz.ok++;
+ $('qFb').innerHTML=(good?'<span class="ok">Treffer!</span> ':'<span class="no">Daneben.</span> ')+'Du hast '+fmt(ll[0],ll[1])+' getippt – etwa '+km.toLocaleString('de-DE')+' km vom Ziel entfernt.'+(quiz.mode==='s'?' '+quiz.t.label+' liegt bei '+fmt(quiz.t.p[0],quiz.t.p[1])+'.':'')+(good?'':' Der gelbe Punkt zeigt die Lösung.');
+ if(!vis(quiz.t.p))turn(quiz.t.p);score();draw()};
+const qm=m=>{quiz.mode=m;$('qC').setAttribute('aria-pressed',m==='c');$('qS').setAttribute('aria-pressed',m==='s');newQ()};
+$('qC').addEventListener('click',()=>qm('c'));$('qS').addEventListener('click',()=>qm('s'));$('qNew').addEventListener('click',newQ);
+go(0);newQ();
+}
+</script>
+</body>
+</html>
