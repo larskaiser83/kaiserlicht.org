@@ -1,4 +1,4 @@
-# kaiserlicht.net
+# KaiserLicht (kaiserlicht.net)
 
 Persönliche Website von Lars Kaiser: Landschaftsfotografie und Geo-Tools für den Unterricht.
 Reines HTML/CSS/JavaScript, keine Build-Schritte. Gehostet über GitHub Pages.

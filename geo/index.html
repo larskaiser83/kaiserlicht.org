@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Geo-Tools – kaiserlicht</title>
+<title>Geo-Tools – KaiserLicht</title>
 <meta name="claude:search" content="Übersicht interaktiver Geografie-Werkzeuge für den Unterricht: Gradnetz am Globus, Gradnetz-Trainer, Zeitzonenrechner, 3D-Blockbild der USA, Maßstabsrechner und Klimadiagramm. Jedes Tool mit Vorschaubild, Titel und kurzer Beschreibung, läuft im Browser ohne Anmeldung. Unterrichtsmaterial, Erdkunde-Simulationen.">
 <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
-<header class="nav"><div class="wrap"><a class="logo" href="../index.html">kaiser<span>licht</span></a>
+<header class="nav"><div class="wrap"><a class="logo" href="../index.html">KaiserLicht</a>
 <ul><li><a href="../index.html#galerie">Fotos</a></li><li><a href="index.html" aria-current="page">Geo-Tools</a></li><li><a href="../index.html#ueber">Über mich</a></li></ul></div></header>
 
 <section class="ghead"><div class="wrap">
@@ -21,14 +21,14 @@
 .it{display:grid;grid-template-columns:minmax(0,280px) minmax(0,1fr);gap:clamp(18px,3vw,36px);align-items:center;padding:22px 0;border-bottom:2px solid var(--line);text-decoration:none}
 .it:first-child{padding-top:0}
 @media(max-width:640px){.it{grid-template-columns:minmax(0,1fr)}}
-.it svg{display:block;width:100%;height:auto;border-radius:14px;transition:transform .2s}
-.it:hover svg{transform:scale(1.02)}
-.it h2{font-size:clamp(23px,3vw,30px);margin-bottom:6px}
+.it img{display:block;width:100%;height:auto;border-radius:3px;border:1px solid var(--line);transition:opacity .2s}
+.it:hover img{opacity:.85}
+.it h2{font-size:clamp(25px,3vw,32px);margin-bottom:8px}
 .it p{margin:0;color:var(--soft);max-width:44em}
 .it .meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.tag{font-size:13px;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--pale);color:var(--soft)}
-.it .go{color:var(--acc);font-weight:600;margin-top:10px;display:inline-block}
-.use{background:var(--pale);border-radius:16px;padding:20px;margin-top:32px;font-size:15px;color:var(--soft)}
+.tag{font-size:13px;padding:2px 10px;border:1px solid var(--line);border-radius:3px;color:var(--soft)}
+.it .go{color:var(--acc);margin-top:12px;display:inline-block}
+.use{border:1px solid var(--line);border-radius:4px;padding:20px;margin-top:32px;font-size:15px;color:var(--soft)}
 </style>
 <main class="list"><div class="wrap" id="list"></div>
 <div class="wrap"><p class="use">Alle Tools dürfen frei im Unterricht genutzt werden. Erstellt mit Unterstützung von KI (Claude). Hinweise auf Fehler nehme ich gern per E-Mail an kontakt@kaiserlicht.net entgegen.</p></div>
@@ -52,7 +52,7 @@ const T=[
 ['klima.html','Klimadiagramm','Zwölf Monatswerte eintragen oder eine Beispielstation wählen – von Jena bis Manaus. Das Diagramm entsteht sofort, dazu Jahresmittel, Jahresniederschlag und die Zahl der humiden und ariden Monate.',['ab Klasse 7','Diagramm'],
 '<rect width="280" height="170" fill="#f1f3f1"/><g fill="#2f7fa0" opacity=".75">'+[50,42,55,55,80,88,96,80,62,50,55,55].map((h,i)=>'<rect x="'+(30+i*19)+'" y="'+(150-h)+'" width="13" height="'+h+'" rx="2"/>').join('')+'</g><polyline points="'+[0.5,1.5,5,9,13.5,16.5,18.5,18,14,9.5,4.5,1.5].map((t,i)=>(36+i*19)+','+(110-t*4)).join(' ')+'" fill="none" stroke="#e0553a" stroke-width="3"/>']
 ];
-document.getElementById('list').innerHTML=T.map(t=>'<a class="it" href="'+t[0]+'"><svg viewBox="0 0 280 170" aria-hidden="true">'+t[4]+'</svg><div><h2>'+t[1]+'</h2><p>'+t[2]+'</p><div class="meta">'+t[3].map(x=>'<span class="tag">'+x+'</span>').join('')+'</div><span class="go">Öffnen →</span></div></a>').join('');
+document.getElementById('list').innerHTML=T.map(t=>'<a class="it" href="'+t[0]+'"><img src="thumbs/'+t[0].replace('.html','')+'.jpg" alt="" width="560" height="340" loading="lazy"><div><h2>'+t[1]+'</h2><p>'+t[2]+'</p><div class="meta">'+t[3].map(x=>'<span class="tag">'+x+'</span>').join('')+'</div><span class="go">Öffnen →</span></div></a>').join('');
 }
 </script>
 </body>
