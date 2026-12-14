@@ -102,7 +102,7 @@ input[type=range]{padding:0;border:0;min-height:36px;accent-color:var(--acc)}
 <div id="zLeg" class="legend"></div>
 <div id="tnBox" hidden>
 <div class="sub">Datum</div>
-<div class="seg" id="dates" role="group" aria-label="Datum"><button type="button" data-d="0" aria-pressed="true">21. März</button><button type="button" data-d="23.44">21. Juni</button><button type="button" data-d="0.01">23. Sept.</button><button type="button" data-d="-23.44">21. Dez.</button></div>
+<div class="seg" id="dates" role="group" aria-label="Datum"><button type="button" data-d="0" aria-pressed="true">21. März</button><button type="button" data-d="23.5">21. Juni</button><button type="button" data-d="0.01">23. Sept.</button><button type="button" data-d="-23.5">21. Dez.</button></div>
 <div class="sub">Uhrzeit: <b id="tLab">12:00</b> MEZ</div>
 <input type="range" id="time" min="0" max="24" step="0.25" value="12" aria-label="Uhrzeit in MEZ">
 <div class="row" style="margin-top:6px"><button type="button" id="dayRun">▶ Tag ablaufen lassen</button></div>
@@ -121,7 +121,7 @@ input[type=range]{padding:0;border:0;min-height:36px;accent-color:var(--acc)}
 <div class="row"><button type="button" id="qGo">Quiz starten</button><span class="note" id="qScore"></span></div>
 </details>
 
-<p class="hint">Satellitenbilder: NASA Blue Marble und NASA Earth at Night. Vereinfachungen: Tag und Nacht ohne Dämmerung und Zeitgleichung; Zeitzonen idealisiert ohne Landesgrenzen; Datumsgrenze als 180. Längengrad; Klimazonen als vereinfachte Bänder entlang von Breitenkreisen. Wende- und Polarkreise liegen bei 23,44° und 66,56° (im Schulbuch oft gerundet 23,5° und 66,5°).</p>
+<p class="hint">Satellitenbilder: NASA Blue Marble und NASA Earth at Night. Vereinfachungen: Tag und Nacht ohne Dämmerung und Zeitgleichung; Zeitzonen idealisiert ohne Landesgrenzen; Datumsgrenze als 180. Längengrad; Klimazonen als vereinfachte Bänder entlang von Breitenkreisen. Wende- und Polarkreise sind wie im Schulbuch auf 23,5° und 66,5° gerundet; genau liegen sie derzeit bei 23,44° und 66,56°.</p>
 </div>
 </div></main>
 
@@ -132,7 +132,7 @@ input[type=range]{padding:0;border:0;min-height:36px;accent-color:var(--acc)}
 <script>
 {
 const $=id=>document.getElementById(id),cv=$('cv'),ctx=cv.getContext('2d');
-const D=Math.PI/180,WK=23.44,PK=66.56,R0=330;
+const D=Math.PI/180,WK=23.5,PK=66.5,R0=330;
 let zoom=1,rot=[-12,-28];
 const proj=d3.geoOrthographic().clipAngle(90).precision(.4);
 const path=d3.geoPath(proj,ctx);
@@ -145,8 +145,8 @@ const cap=(lon,lat)=>d3.geoCircle().center([lon,lat]).radius(90)();
 const SPEC=[
  {id:'aeq',n:'Äquator',c:'#ff6b4a',w:3,g:[par(0)],lab:[[0,'Äquator 0°','lat']]},
  {id:'nm',n:'Nullmeridian',c:'#ff6b4a',w:3,g:[mer(0)],lab:[[0,'0°','lon']]},
- {id:'wk',n:'Wendekreise',c:'#ffd84d',w:2.4,d:[10,6],g:[par(WK),par(-WK)],lab:[[WK,'Wendekreis 23,4° N','lat'],[-WK,'Wendekreis 23,4° S','lat']]},
- {id:'pk',n:'Polarkreise',c:'#7fd3ff',w:2.4,d:[10,6],g:[par(PK),par(-PK)],lab:[[PK,'Polarkreis 66,6° N','lat'],[-PK,'Polarkreis 66,6° S','lat']]},
+ {id:'wk',n:'Wendekreise',c:'#ffd84d',w:2.4,d:[10,6],g:[par(WK),par(-WK)],lab:[[WK,'Wendekreis 23,5° N','lat'],[-WK,'Wendekreis 23,5° S','lat']]},
+ {id:'pk',n:'Polarkreise',c:'#7fd3ff',w:2.4,d:[10,6],g:[par(PK),par(-PK)],lab:[[PK,'Polarkreis 66,5° N','lat'],[-PK,'Polarkreis 66,5° S','lat']]},
  {id:'dg',n:'Datumsgrenze (180°)',c:'#d4a6ff',w:2.4,d:[4,5],g:[mer(180)],lab:[[180,'180°','lon']]}
 ];
 const CITIES=[['Jena',11.6,50.9],['Berlin',13.4,52.5],['London',-0.1,51.5],['Kairo',31.2,30],['New York',-74,40.7],['Rio de Janeiro',-43.2,-22.9],['Tokio',139.7,35.7],['Sydney',151.2,-33.9],['Kapstadt',18.4,-33.9],['Moskau',37.6,55.8],['Mumbai',72.9,19.1],['Mexiko-Stadt',-99.1,19.4],['Nairobi',36.8,-1.3],['Peking',116.4,39.9],['Reykjavík',-21.9,64.1],['Buenos Aires',-58.4,-34.6],['Los Angeles',-118.2,34.1],['Singapur',103.8,1.4],['Anchorage',-149.9,61.2],['Quito',-78.5,-0.2]];
@@ -163,8 +163,8 @@ const STEPS=[
  ['Die Erde aus dem All','So sieht die Erde auf Satellitenbildern aus. Um einen Ort genau zu beschreiben, braucht man ein Netz aus gedachten Linien – das Gradnetz.',{}],
  ['Der Äquator','Der Äquator ist der längste Breitenkreis (rund 40 000 km). Er teilt die Erde in Nord- und Südhalbkugel und hat die Breite 0°.',{aeq:1},[0,-10]],
  ['Der Nullmeridian','Der Nullmeridian verläuft von Pol zu Pol durch Greenwich bei London. Er hat die Länge 0° und teilt die Erde in West- und Osthalbkugel.',{aeq:1,nm:1},[0,-30]],
- ['Die Wendekreise','Bei 23,4° N und 23,4° S liegen die Wendekreise. Bis hierhin steht die Sonne einmal im Jahr mittags senkrecht: am nördlichen Wendekreis im Juni, am südlichen im Dezember.',{aeq:1,nm:1,wk:1},[15,0]],
- ['Die Polarkreise','Bei 66,6° N und S liegen die Polarkreise. Jenseits davon gibt es Polartag (die Sonne geht nicht unter) und Polarnacht (sie geht nicht auf).',{aeq:1,nm:1,wk:1,pk:1},[20,-45]],
+ ['Die Wendekreise','Bei 23,5° N und 23,5° S liegen die Wendekreise. Bis hierhin steht die Sonne einmal im Jahr mittags senkrecht: am nördlichen Wendekreis im Juni, am südlichen im Dezember.',{aeq:1,nm:1,wk:1},[15,0]],
+ ['Die Polarkreise','Bei 66,5° N und S liegen die Polarkreise. Jenseits davon gibt es Polartag (die Sonne geht nicht unter) und Polarnacht (sie geht nicht auf).',{aeq:1,nm:1,wk:1,pk:1},[20,-45]],
  ['Breitenkreise','Breitenkreise liegen parallel zum Äquator. Man zählt von 0° bis 90° nach Norden (N) oder Süden (S). Zu den Polen hin werden sie immer kürzer.',{aeq:1,nm:1,wk:1,pk:1,bk:1},[10,-30]],
  ['Längenhalbkreise','Längenhalbkreise (Meridiane) laufen von Pol zu Pol und sind alle gleich lang. Man zählt von 0° bis 180° nach Osten (O) oder Westen (W).',{aeq:1,nm:1,wk:1,pk:1,bk:1,lk:1},[10,-30]],
  ['Die Datumsgrenze','Gegenüber vom Nullmeridian liegt der 180. Längengrad. An ihm orientiert sich die Datumsgrenze: Wer sie nach Westen überquert, springt einen Tag weiter.',{aeq:1,nm:1,bk:1,lk:1,dg:1},[180,-25]],
